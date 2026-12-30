@@ -1,10 +1,11 @@
-const CACHE_NAME = 'hostel-app-v3';
+const CACHE_NAME = 'hostel-app-v4';
 const ASSETS = [
   '/',
   '/index.html',
   '/faq.html',
   '/privacy.html',
   '/404.html',
+  '/styles.css',
   '/manifest.json',
   '/lib/core.mjs',
   '/lib/resilience.mjs',
@@ -35,7 +36,6 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
 
   const url = new URL(event.request.url);
-  // Never cache API responses or cross-origin requests in the app-shell cache
   if (url.origin !== self.location.origin || url.pathname.startsWith('/api/')) {
     return;
   }

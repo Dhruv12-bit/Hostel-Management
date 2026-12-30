@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Privacy Policy — Hostel Management</title>
+  <meta name="description" content="How Hostel Management handles Google Sign-In, Firestore tenant data, browser caching, WhatsApp links, and analytics." />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="canonical" href="https://hostel-management-omega-seven.vercel.app/privacy.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Privacy Policy — Hostel Management" />
+  <meta property="og:description" content="Data privacy and storage practices for the Hostel Management owner app." />
+  <meta property="og:image" content="https://hostel-management-omega-seven.vercel.app/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://hostel-management-omega-seven.vercel.app/og-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon-v2.svg" />
+  <link rel="apple-touch-icon" href="/icon-192-v2.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/icon-192-v2.webp" type="image/webp" />
+          <img src="/icon-192-v2.png" alt="Hostel Management app logo" width="32" height="32" loading="lazy" decoding="async" />
+        </picture>
+        <span>Hostel Management</span>
+      </a>
+      <a class="btn btn-out" href="/">Dashboard</a>
+    </header>
+
+    <main class="card">
+      <span class="badge">Legal &amp; Security</span>
+      <h1>Privacy Policy</h1>
+      <p>Last updated: December 30, 2026</p>
+
+      <h2>1. Authentication &amp; Access Control</h2>
+      <p>Sign-in uses Google OAuth through Firebase Authentication. No passwords are collected or stored by this application. Access is limited to approved emails in <code>allowed_emails</code> with role-based permissions.</p>
+
+      <h2>2. Tenant &amp; Rent Data</h2>
+      <p>Tenant names, room numbers, phone numbers, monthly rents, and payment statuses are stored strictly inside your own Firebase Firestore document (<code>users/{uid}</code>) and scoped locally per account in <code>localStorage</code> so offline edits never leak across users on a shared device.</p>
+
+      <h2>3. WhatsApp Reminders</h2>
+      <p>Clicking WhatsApp opens <code>wa.me</code> with a pre-filled message. No messages are sent automatically without your confirmation.</p>
+
+      <h2>4. Analytics &amp; Cookies</h2>
+      <p>Basic anonymous usage analytics may be collected via Google Analytics (<code>G-9WEBV19MM6</code>) with IP anonymization enabled, plus Vercel Web Analytics. Server API responses use standard security headers and <code>HttpOnly; Secure; SameSite=Lax</code> cookies if session cookies are used.</p>
+
+      <h2>5. Backups &amp; Data Deletion</h2>
+      <p>Owners can export their full JSON/CSV backup at any time from Settings. To request account or data deletion, submit a request via the <a href="/faq.html#support" style="color:var(--pri);">Support Form</a>.</p>
+
+      <div class="actions">
+        <a class="btn btn-pri" href="/">Back to Dashboard</a>
+        <a class="btn btn-out" href="/faq.html">FAQ &amp; Support</a>
+      </div>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <a href="/">Dashboard</a> · <a href="/faq.html">FAQ</a> · <a href="/privacy.html">Privacy Policy</a>
+  </footer>
+</body>
+</html>

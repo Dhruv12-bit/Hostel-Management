@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Request Received — Hostel Management</title>
+  <meta name="description" content="Confirmation that your support or access request was submitted to Hostel Management." />
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="icon" type="image/svg+xml" href="/icon-v2.svg" />
+  <link rel="apple-touch-icon" href="/icon-192-v2.png" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/icon-192-v2.webp" type="image/webp" />
+          <img src="/icon-192-v2.png" alt="Hostel Management app logo" width="32" height="32" loading="lazy" decoding="async" />
+        </picture>
+        <span>Hostel Management</span>
+      </a>
+    </header>
+
+    <main class="card" style="text-align:center;padding:38px 24px;">
+      <span class="badge" style="background:var(--grnbg);color:var(--grn);">Submitted</span>
+      <h1>Thank you — request received</h1>
+      <p>We’ve logged your support or owner-access request.</p>
+      <div id="refBox" style="display:none;background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:16px auto;max-width:340px;">
+        <div style="font-size:12px;color:var(--mut);text-transform:uppercase;font-weight:700;">Reference ID</div>
+        <div id="refId" style="font-size:20px;font-weight:700;color:var(--pri);margin-top:2px;"></div>
+      </div>
+      <div class="actions" style="justify-content:center;">
+        <a class="btn btn-pri" href="/">Back to Dashboard</a>
+        <a class="btn btn-out" href="/faq.html">Back to FAQ</a>
+      </div>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <a href="/">Dashboard</a> · <a href="/faq.html">FAQ</a> · <a href="/privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script>
+    try {
+      const data = JSON.parse(sessionStorage.getItem('hm_last_support') || 'null');
+      if (data && data.refId) {
+        document.getElementById('refId').textContent = String(data.refId);
+        document.getElementById('refBox').style.display = 'block';
+      }
+    } catch {}
+  </script>
+</body>
+</html>

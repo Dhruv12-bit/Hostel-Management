@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>FAQ &amp; Support — Hostel Management</title>
+  <meta name="description" content="Answers to common questions about the Hostel Management rent-tracking PWA, offline sync, backups, privacy, and owner access." />
+  <meta name="theme-color" content="#0f766e" />
+  <link rel="canonical" href="https://hostel-management-omega-seven.vercel.app/faq.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="FAQ &amp; Support — Hostel Management" />
+  <meta property="og:description" content="How tenant tracking, WhatsApp reminders, backups, and security work in Hostel Management." />
+  <meta property="og:image" content="https://hostel-management-omega-seven.vercel.app/og-preview.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://hostel-management-omega-seven.vercel.app/og-preview.png" />
+  <link rel="icon" type="image/svg+xml" href="/icon-v2.svg" />
+  <link rel="apple-touch-icon" href="/icon-192-v2.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-9WEBV19MM6"></script>
+  <script>
+    window.dataLayer = window.dataLayer || [];
+    function gtag(){dataLayer.push(arguments);}
+    gtag('js', new Date());
+    gtag('config', 'G-9WEBV19MM6', { anonymize_ip: true });
+  </script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/">
+        <picture>
+          <source srcset="/icon-192-v2.webp" type="image/webp" />
+          <img src="/icon-192-v2.png" alt="Hostel Management app logo" width="32" height="32" loading="lazy" decoding="async" />
+        </picture>
+        <span>Hostel Management</span>
+      </a>
+      <a class="btn btn-pri" href="/">Open App</a>
+    </header>
+
+    <main>
+      <section class="card">
+        <span class="badge">Help Center</span>
+        <h1>Frequently Asked Questions</h1>
+        <p>Quick answers for hostel and PG owners using this rent-tracking app.</p>
+
+        <details open>
+          <summary>How do I sign in and get owner access?</summary>
+          <p>Sign in with Google on the home screen. Access is restricted to approved email addresses stored in the Firestore <code>allowed_emails</code> allowlist, with role-based permissions (<code>owner</code>, <code>manager</code>, or <code>viewer</code>).</p>
+        </details>
+
+        <details>
+          <summary>Does the app work when my internet drops?</summary>
+          <p>Yes. Changes are applied immediately (optimistic UI), stored in a per-account browser cache, and queued with automatic exponential backoff retries until your connection returns.</p>
+        </details>
+
+        <details>
+          <summary>How do WhatsApp rent reminders work?</summary>
+          <p>Each tenant with a valid phone number gets a one-tap WhatsApp reminder link pre-filled with your custom message template, month, tenant name, PG name, and pending amount. Messages are sent through WhatsApp directly so you stay in control.</p>
+        </details>
+
+        <details>
+          <summary>How can I back up my tenant and payment records?</summary>
+          <p>Open Settings (⚙️) inside the dashboard to download a full JSON backup or a monthly CSV spreadsheet (protected against formula injection). You can also restore a JSON backup anytime.</p>
+        </details>
+
+        <details>
+          <summary>Do you store passwords?</summary>
+          <p>No. Authentication uses Google OAuth via Firebase Auth — the app never collects or stores user passwords.</p>
+        </details>
+
+        <details>
+          <summary>Can I install this app on Android, iOS, or desktop?</summary>
+          <p>Yes. On Android/Chrome click “Install” when prompted. On iOS Safari tap Share → “Add to Home Screen”.</p>
+        </details>
+      </section>
+
+      <section class="card" id="support">
+        <h2>Request Access or Ask a Question</h2>
+        <p>Protected with honeypot, fill-time, cooldown, idempotency key, and server-side rate limiting.</p>
+        <form id="supportForm" novalidate>
+          <div class="hp" aria-hidden="true">
+            <label for="website_url">Leave blank</label>
+            <input id="website_url" name="website_url" type="text" tabindex="-1" autocomplete="off" />
+          </div>
+          <label for="supName">Your Name *</label>
+          <input id="supName" name="name" type="text" required placeholder="e.g., Ramesh Kulkarni" autocomplete="name" />
+          <label for="supEmail">Google Email *</label>
+          <input id="supEmail" name="email" type="email" required placeholder="owner@gmail.com" autocomplete="email" />
+          <label for="supMsg">Message *</label>
+          <textarea id="supMsg" name="message" required placeholder="Requesting owner access or reporting an issue…"></textarea>
+          <div class="err" id="supErr" role="alert"></div>
+          <div class="actions">
+            <button type="submit" class="btn btn-pri" id="supBtn">Send Request</button>
+            <a class="btn btn-out" href="/">Back to App</a>
+          </div>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <footer class="foot">
+    <a href="/">Dashboard</a> · <a href="/faq.html">FAQ</a> · <a href="/privacy.html">Privacy Policy</a>
+  </footer>
+
+  <script type="module">
+    import { createIdempotencyKey, validateSupportInput } from '/lib/core.mjs';
+    const loadedAt = Date.now();
+    const form = document.getElementById('supportForm');
+    const errBox = document.getElementById('supErr');
+    const btn = document.getElementById('supBtn');
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errBox.classList.remove('show');
+
+      const cooldownKey = 'hm_support_last_ms';
+      const lastMs = Number(sessionStorage.getItem(cooldownKey) || 0);
+      if (lastMs && Date.now() - lastMs < 30000) {
+        errBox.textContent = 'Please wait ' + Math.ceil((30000 - (Date.now() - lastMs)) / 1000) + 's before submitting again.';
+        errBox.classList.add('show');
+        return;
+      }
+
+      const payload = {
+        name: form.name.value,
+        email: form.email.value,
+        message: form.message.value,
+        website_url: form.website_url.value,
+        elapsedMs: Date.now() - loadedAt
+      };
+      const check = validateSupportInput(payload);
+      if (!check.ok) {
+        errBox.textContent = check.errors[0];
+        errBox.classList.add('show');
+        return;
+      }
+
+      const idemKey = createIdempotencyKey();
+      btn.disabled = true;
+      btn.textContent = 'Sending…';
+      try {
+        const res = await fetch('/api/support', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Idempotency-Key': idemKey },
+          body: JSON.stringify({ ...payload, idempotencyKey: idemKey })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || (data.errors && data.errors[0]) || 'Could not submit right now.');
+        }
+        sessionStorage.setItem(cooldownKey, String(Date.now()));
+        sessionStorage.setItem('hm_last_support', JSON.stringify({ refId: data.refId, email: check.value.email }));
+        window.location.href = '/thank-you.html';
+      } catch (err) {
+        errBox.textContent = err.message || 'Network error. Please try again.';
+        errBox.classList.add('show');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Send Request';
+      }
+    });
+  </script>
+</body>
+</html>

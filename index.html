@@ -167,6 +167,27 @@ button.danger{background:var(--redbg);border-color:rgba(190,18,60,.2);color:var(
 .meta-pill{font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--bg);color:var(--mut);border:1px solid var(--bd)}
 .meta-pill.paid{background:var(--grnbg);color:var(--grn);border-color:rgba(4,120,87,.2)}
 .meta-pill.late{background:var(--ambbg);color:var(--amb);border-color:rgba(180,83,9,.22)}
+.meta-pill.bld{background:var(--soft);color:var(--pri);border-color:rgba(67,56,202,.18);font-weight:700}
+
+/* ── 3-Building Switcher & Overview Sections ─────────────────────────────── */
+.bld-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:10px 0;padding:4px;background:var(--card);border:1px solid var(--bd);border-radius:12px}
+.bld-tabs button{padding:8px 6px;font-size:13px;background:transparent;border:0;border-radius:8px;font-weight:650;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bld-tabs button.on{background:var(--pri);color:var(--on)}
+.bld-overview{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 10px}
+.bld-card{padding:11px 12px;text-align:left;background:var(--card);border:1px solid var(--bd);border-radius:12px;cursor:pointer;display:flex;flex-direction:column;gap:2px}
+.bld-card:hover{border-color:var(--pri)}
+.bld-card-name{font-size:13px;font-weight:750;color:var(--tx)}
+.bld-card-due{font-size:14.5px;font-weight:750;color:var(--red)}
+.bld-card-due.ok{color:var(--grn)}
+.bld-card-meta{font-size:11.5px;color:var(--mut);font-weight:600}
+.bld-section{grid-column:1 / -1;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 2px 4px;margin-top:6px;border-bottom:1px solid var(--bd)}
+.bld-section:first-child{margin-top:0}
+.bld-section-title{font-size:14px;font-weight:800;color:var(--tx);letter-spacing:-.01em}
+.bld-section-meta{font-size:12px;font-weight:650;color:var(--mut)}
+@media (max-width:520px){
+  .bld-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .bld-overview{grid-template-columns:1fr}
+}
 .chip{font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;flex-shrink:0}
 .c-p{background:var(--redbg);color:var(--red)}.c-d{background:var(--grnbg);color:var(--grn)}.c-h{background:var(--ambbg);color:var(--amb)}
 .act{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
@@ -337,6 +358,8 @@ textarea{min-height:88px;resize:vertical}
     </div>
   </header>
 
+  <div class="bld-tabs" id="bldTabs" role="tablist" aria-label="Select building"></div>
+  <section class="bld-overview" id="bldOverview" aria-label="Building summary"></section>
   <section class="sum" id="sum" aria-label="Monthly summary"></section>
 
   <div class="surface progress-card" id="progressCard" aria-label="Monthly collection progress">
@@ -380,13 +403,21 @@ textarea{min-height:88px;resize:vertical}
     <h2 id="eT">Tenant</h2>
     <label for="eName">Name *</label><input id="eName" maxlength="120" autocomplete="off" />
     <div class="fgrid">
+      <div>
+        <label for="eBld">Building *</label>
+        <select id="eBld">
+          <option value="kc">KC</option>
+          <option value="aai-nivas">Aai Nivas</option>
+          <option value="girls-hostel">Girls Hostel</option>
+        </select>
+      </div>
       <div><label for="eRoom">Room / Bed</label><input id="eRoom" maxlength="40" autocomplete="off" placeholder="e.g., 101-A" /></div>
-      <div><label for="eAdm">Admission Date</label><input id="eAdm" type="date" /></div>
     </div>
     <div class="fgrid">
+      <div><label for="eAdm">Admission Date</label><input id="eAdm" type="date" /></div>
       <div><label for="ePhone">WhatsApp number</label><input id="ePhone" type="tel" inputmode="tel" placeholder="9876543210" maxlength="24" /></div>
-      <div><label for="eRent">Monthly rent (₹) *</label><input id="eRent" type="number" inputmode="numeric" min="1" max="500000" /></div>
     </div>
+    <label for="eRent">Monthly rent (₹) *</label><input id="eRent" type="number" inputmode="numeric" min="1" max="500000" />
     <div class="row">
       <button id="eDel" type="button" class="danger">Delete</button>
       <button id="eCan" type="button">Cancel</button>
@@ -505,6 +536,7 @@ textarea{min-height:88px;resize:vertical}
   import { getAuth, signInWithPopup, signInWithRedirect, getRedirectResult, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-auth.js";
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
   import {
+    BUILDINGS, normalizeBuildingId, getBuildingName,
     checkRole, escapeHtml, formatINR, normalizePhone, debounce,
     createIdempotencyKey, todayIsoDate, formatDateShort,
     buildPaymentIndex, buildPaymentDetailIndex, computeLateFee,
@@ -553,7 +585,11 @@ textarea{min-height:88px;resize:vertical}
   let currentRole = 'owner';
   let S = JSON.parse(JSON.stringify(DEF));
   let now = new Date(), yr = now.getFullYear(), mo = now.getMonth();
-  let tab = 'pending', query = '', sortMode = 'due', visiblePage = 1, editId = null, payId = null, activeReceipt = null;
+  let tab = 'pending', query = '', sortMode = 'due', buildingFilter = 'all', visiblePage = 1, editId = null, payId = null, activeReceipt = null;
+  try {
+    const savedBld = localStorage.getItem('hm_building');
+    if (savedBld === 'all' || BUILDINGS.some((b) => b.id === savedBld)) buildingFilter = savedBld;
+  } catch {}
   let suggestedLateFee = 0;
 
   const userKey = (uid) => `samarth_pg_owner_v2:${uid}`;
@@ -847,11 +883,47 @@ textarea{min-height:88px;resize:vertical}
 
     const payMap = buildPaymentIndex(S.pay, mk());
     const detailMap = buildPaymentDetailIndex(S.pay, mk());
-    const stats = computeSummary(S.tenants, payMap, detailMap);
+
+    // Building tab switcher + counts
+    const allCounts = new Map(BUILDINGS.map((b) => [b.id, 0]));
+    const bldTenantsMap = new Map(BUILDINGS.map((b) => [b.id, []]));
+    for (const t of S.tenants) {
+      const bid = normalizeBuildingId(t.building);
+      allCounts.set(bid, (allCounts.get(bid) || 0) + 1);
+      bldTenantsMap.get(bid).push(t);
+    }
+
+    $('bldTabs').innerHTML = [
+      `<button type="button" role="tab" aria-selected="${buildingFilter === 'all'}" data-bld="all" class="${buildingFilter === 'all' ? 'on' : ''}">All (${S.tenants.length})</button>`,
+      ...BUILDINGS.map((b) =>
+        `<button type="button" role="tab" aria-selected="${buildingFilter === b.id}" data-bld="${b.id}" class="${buildingFilter === b.id ? 'on' : ''}">${escapeHtml(b.name)} (${allCounts.get(b.id) || 0})</button>`
+      )
+    ].join('');
+
+    if (buildingFilter === 'all') {
+      $('bldOverview').style.display = 'grid';
+      $('bldOverview').innerHTML = BUILDINGS.map((b) => {
+        const bList = bldTenantsMap.get(b.id) || [];
+        const bs = computeSummary(bList, payMap, detailMap);
+        return (
+          `<button type="button" class="bld-card" data-bld-jump="${b.id}">` +
+            `<span class="bld-card-name">${escapeHtml(b.name)}</span>` +
+            `<span class="bld-card-due ${bs.due === 0 ? 'ok' : ''}">${bs.due === 0 ? 'All paid' : escapeHtml(formatINR(bs.due)) + ' due'}</span>` +
+            `<span class="bld-card-meta">${bs.paidCount}/${bs.totalCount} paid${bs.totalLateFees ? ' · +' + escapeHtml(formatINR(bs.totalLateFees)) + ' late' : ''}</span>` +
+          `</button>`
+        );
+      }).join('');
+    } else {
+      $('bldOverview').style.display = 'none';
+      $('bldOverview').innerHTML = '';
+    }
+
+    const activeTenants = buildingFilter === 'all' ? S.tenants : (bldTenantsMap.get(buildingFilter) || []);
+    const stats = computeSummary(activeTenants, payMap, detailMap);
     const pct = stats.totalPayable > 0 ? Math.min(100, Math.round((stats.received / stats.totalPayable) * 100)) : 0;
 
     $('sum').innerHTML =
-      '<div class="surface kpi"><small>Total rent</small><b>' + escapeHtml(formatINR(stats.totalRent)) + '</b></div>' +
+      '<div class="surface kpi"><small>' + (buildingFilter === 'all' ? 'Total rent' : escapeHtml(getBuildingName(buildingFilter)) + ' rent') + '</small><b>' + escapeHtml(formatINR(stats.totalRent)) + '</b></div>' +
       '<div class="surface kpi ok"><small>Received</small><b>' + escapeHtml(formatINR(stats.received)) + '</b></div>' +
       '<div class="surface kpi pe"><small>Due</small><b>' + escapeHtml(formatINR(stats.due)) + '</b></div>';
 
@@ -873,26 +945,27 @@ textarea{min-height:88px;resize:vertical}
     ).join('');
 
     $('bar').innerHTML = (stats.dueCount > 0 && checkRole(currentRole, 'remind'))
-      ? `<button type="button" class="wa" id="remAll">Remind all (${stats.dueCount})</button>`
+      ? `<button type="button" class="wa" id="remAll">Remind all${buildingFilter === 'all' ? '' : ' — ' + escapeHtml(getBuildingName(buildingFilter))} (${stats.dueCount})</button>`
       : '';
 
-    const filtered = filterTenants(S.tenants, payMap, { tab, query, sort: sortMode, detailMap });
+    const filtered = filterTenants(S.tenants, payMap, { tab, query, sort: sortMode, building: buildingFilter, detailMap });
     const pageData = paginate(filtered, 1, visiblePage * PAGE_SIZE);
 
     if (!filtered.length) {
-      let title = 'No tenants yet';
+      const bLabel = buildingFilter === 'all' ? '' : ' in ' + escapeHtml(getBuildingName(buildingFilter));
+      let title = 'No tenants yet' + bLabel;
       let desc = 'Tap “+ Tenant” to start tracking monthly rent and admission dates.';
       let cta = canWrite ? '<button type="button" class="p" id="emptyAddBtn">+ Add first tenant</button>' : '';
-      if (S.tenants.length && query.trim()) {
+      if (activeTenants.length && query.trim()) {
         title = 'No matches found';
-        desc = `No tenants matched “${escapeHtml(query.trim())}”.`;
+        desc = `No tenants matched “${escapeHtml(query.trim())}”${bLabel}.`;
         cta = '<button type="button" id="emptyClearBtn">Clear search</button>';
-      } else if (S.tenants.length && tab === 'pending') {
-        title = 'All rent collected';
+      } else if (activeTenants.length && tab === 'pending') {
+        title = 'All rent collected' + bLabel;
         desc = 'Every tenant is paid for ' + escapeHtml(mname()) + '.';
         cta = '';
-      } else if (S.tenants.length && tab === 'paid') {
-        title = 'No paid tenants yet';
+      } else if (activeTenants.length && tab === 'paid') {
+        title = 'No paid tenants yet' + bLabel;
         desc = 'Mark payments received to generate receipts and see them here.';
         cta = '';
       }
@@ -901,14 +974,16 @@ textarea{min-height:88px;resize:vertical}
       return;
     }
 
-    $('list').innerHTML = pageData.items.map((t) => {
+    const renderCard = (t) => {
       const detail = detailMap.get(t.id) || { amount: 0, lateFee: 0, paidDate: '', receiptNo: '' };
       const payable = (Number(t.rent) || 0) + detail.lateFee;
       const dueAmt = Math.max(0, payable - detail.amount);
       const chipCls = dueAmt === 0 ? 'c-d' : (detail.amount > 0 ? 'c-h' : 'c-p');
       const chipTxt = dueAmt === 0 ? 'Paid ✓' : 'Due ' + formatINR(dueAmt);
+      const bName = getBuildingName(t.building);
 
       const pills = [];
+      if (buildingFilter === 'all') pills.push(`<span class="meta-pill bld">${escapeHtml(bName)}</span>`);
       if (t.admissionDate) pills.push(`<span class="meta-pill">Admitted ${escapeHtml(formatDateShort(t.admissionDate))}</span>`);
       if (detail.paidDate && detail.amount > 0) pills.push(`<span class="meta-pill paid">Paid ${escapeHtml(formatDateShort(detail.paidDate))}</span>`);
       if (detail.lateFee > 0) pills.push(`<span class="meta-pill late">Late fee ${escapeHtml(formatINR(detail.lateFee))}</span>`);
@@ -936,7 +1011,26 @@ textarea{min-height:88px;resize:vertical}
           `</div>` +
         `</article>`
       );
-    }).join('');
+    };
+
+    if (buildingFilter === 'all') {
+      // 3 distinct building sections in All view
+      const grouped = BUILDINGS.map((b) => {
+        const items = pageData.items.filter((t) => normalizeBuildingId(t.building) === b.id);
+        if (!items.length) return '';
+        const bStats = computeSummary(items, payMap, detailMap);
+        return (
+          `<div class="bld-section">` +
+            `<span class="bld-section-title">${escapeHtml(b.name)}</span>` +
+            `<span class="bld-section-meta">${items.length} shown · ${bStats.due === 0 ? 'All paid' : escapeHtml(formatINR(bStats.due)) + ' due'}</span>` +
+          `</div>` +
+          items.map(renderCard).join('')
+        );
+      }).join('');
+      $('list').innerHTML = grouped;
+    } else {
+      $('list').innerHTML = pageData.items.map(renderCard).join('');
+    }
 
     $('moreWrap').innerHTML = pageData.hasMore
       ? `<button type="button" id="loadMoreBtn">Load more (${pageData.items.length} of ${pageData.total})</button>`
@@ -958,6 +1052,21 @@ textarea{min-height:88px;resize:vertical}
     render();
   };
   $('sortSelect').onchange = (e) => { sortMode = e.target.value; visiblePage = 1; render(); };
+
+  function setBuilding(bid) {
+    buildingFilter = bid;
+    visiblePage = 1;
+    try { localStorage.setItem('hm_building', bid); } catch {}
+    render();
+  }
+  $('bldTabs').onclick = (e) => {
+    const btn = e.target.closest('button[data-bld]');
+    if (btn) setBuilding(btn.dataset.bld);
+  };
+  $('bldOverview').onclick = (e) => {
+    const card = e.target.closest('button[data-bld-jump]');
+    if (card) setBuilding(card.dataset.bldJump);
+  };
 
   $('prev').onclick = () => { mo--; if (mo < 0) { mo = 11; yr--; } visiblePage = 1; render(); };
   $('next').onclick = () => { mo++; if (mo > 11) { mo = 0; yr++; } visiblePage = 1; render(); };
@@ -995,13 +1104,14 @@ textarea{min-height:88px;resize:vertical}
     if (!e.target.closest('#remAll')) return;
     const detailMap = buildPaymentDetailIndex(S.pay, mk());
     const pending = S.tenants.filter((t) => {
+      if (buildingFilter !== 'all' && normalizeBuildingId(t.building) !== buildingFilter) return false;
       const d = detailMap.get(t.id) || { amount: 0, lateFee: 0 };
       return t.rent + d.lateFee - d.amount > 0;
     });
     $('allList').innerHTML = pending.map((t) => {
       const d = detailMap.get(t.id) || { amount: 0, lateFee: 0 };
       const due = Math.max(0, t.rent + d.lateFee - d.amount);
-      return `<div class="rem"><div><div class="nm">${escapeHtml(t.name)}</div><div class="sub">${escapeHtml(formatINR(due))}${d.lateFee ? ' (incl. ' + escapeHtml(formatINR(d.lateFee)) + ' late fee)' : ''}</div></div>` +
+      return `<div class="rem"><div><div class="nm">${escapeHtml(t.name)}</div><div class="sub">${escapeHtml(getBuildingName(t.building))} · ${escapeHtml(formatINR(due))}${d.lateFee ? ' (incl. ' + escapeHtml(formatINR(d.lateFee)) + ' late fee)' : ''}</div></div>` +
         (normalizePhone(t.phone)
           ? `<a href="${waUrl(t.phone, msgFor(t, due))}" target="_blank" rel="noopener">Send</a>`
           : `<span class="sub">no number</span>`) +
@@ -1015,9 +1125,11 @@ textarea{min-height:88px;resize:vertical}
   /* ── Add / Edit Tenant ──────────────────────────────────────────────────── */
   function openEdit(id) {
     editId = id || null;
-    const t = id ? tById(id) : { name: '', room: '', phone: '', rent: '', admissionDate: todayIsoDate() };
+    const defaultBld = buildingFilter !== 'all' ? buildingFilter : 'kc';
+    const t = id ? tById(id) : { name: '', room: '', phone: '', rent: '', building: defaultBld, admissionDate: todayIsoDate() };
     $('eT').textContent = id ? 'Edit tenant' : 'New tenant';
     $('eName').value = t.name || '';
+    $('eBld').value = normalizeBuildingId(t.building);
     $('eRoom').value = t.room || '';
     $('eAdm').value = t.admissionDate || '';
     $('ePhone').value = t.phone || '';
@@ -1030,6 +1142,7 @@ textarea{min-height:88px;resize:vertical}
   $('eSave').onclick = () => {
     const v = validateTenantInput({
       name: $('eName').value,
+      building: $('eBld').value,
       room: $('eRoom').value,
       phone: $('ePhone').value,
       rent: $('eRent').value,
@@ -1093,7 +1206,7 @@ textarea{min-height:88px;resize:vertical}
     if (!t) return;
     const detail = buildPaymentDetailIndex(S.pay, mk()).get(t.id) || { amount: 0, lateFee: 0, paidDate: '', receiptNo: '' };
     $('pT').textContent = t.name;
-    $('pInfo').textContent = `${mname()} · Rent ${formatINR(t.rent)}${t.admissionDate ? ' · Admitted ' + formatDateShort(t.admissionDate) : ''}`;
+    $('pInfo').textContent = `${getBuildingName(t.building)} · ${mname()} · Rent ${formatINR(t.rent)}${t.admissionDate ? ' · Admitted ' + formatDateShort(t.admissionDate) : ''}`;
     $('pDate').value = detail.paidDate || todayIsoDate();
     $('pLate').value = detail.lateFee > 0 ? String(detail.lateFee) : '0';
     refreshPayCalc();
@@ -1180,6 +1293,7 @@ textarea{min-height:88px;resize:vertical}
 
     const metaRows = [
       ['Receipt No', receiptNo],
+      ['Building', getBuildingName(t.building)],
       ['Tenant', t.name],
       ['Room / Bed', t.room || '—'],
       ...(t.admissionDate ? [['Admission Date', formatDateShort(t.admissionDate)]] : []),
@@ -1214,7 +1328,7 @@ textarea{min-height:88px;resize:vertical}
   $('rcPngBtn').onclick = () => {
     if (!activeReceipt) return;
     const r = activeReceipt;
-    const W = 760, H = 900;
+    const W = 760, H = 950;
     const canvas = document.createElement('canvas');
     canvas.width = W; canvas.height = H;
     const ctx = canvas.getContext('2d');
@@ -1261,9 +1375,10 @@ textarea{min-height:88px;resize:vertical}
     };
 
     dashed(178);
-    let y = 232;
-    row(y, 'Receipt No', r.receiptNo); y += 52;
-    row(y, 'Tenant', r.tenant.name); y += 52;
+    let y = 228;
+    row(y, 'Receipt No', r.receiptNo); y += 50;
+    row(y, 'Building', getBuildingName(r.tenant.building)); y += 50;
+    row(y, 'Tenant', r.tenant.name); y += 50;
     row(y, 'Room / Bed', r.tenant.room || '—'); y += 52;
     if (r.tenant.admissionDate) { row(y, 'Admission Date', formatDateShort(r.tenant.admissionDate)); y += 52; }
     row(y, 'Billing Month', r.monthName); y += 52;
@@ -1342,7 +1457,9 @@ textarea{min-height:88px;resize:vertical}
   $('btnExportCsv').onclick = () => {
     const payMap = buildPaymentIndex(S.pay, mk());
     const detailMap = buildPaymentDetailIndex(S.pay, mk());
-    download(`hostel-rent-${mk()}.csv`, buildTenantsCsv(S.tenants, payMap, mk(), detailMap), 'text/csv;charset=utf-8');
+    const list = buildingFilter === 'all' ? S.tenants : S.tenants.filter((t) => normalizeBuildingId(t.building) === buildingFilter);
+    const tag = buildingFilter === 'all' ? 'all' : buildingFilter;
+    download(`hostel-rent-${tag}-${mk()}.csv`, buildTenantsCsv(list, payMap, mk(), detailMap), 'text/csv;charset=utf-8');
     toast('Monthly CSV exported');
   };
   $('btnImportJson').onclick = () => {

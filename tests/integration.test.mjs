@@ -5,6 +5,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import {
+  BUILDINGS, normalizeBuildingId, getBuildingName,
   checkRole, escapeHtml, formatINR, normalizePhone, debounce,
   buildPaymentIndex, buildPaymentDetailIndex, normalizePaymentEntry,
   isIsoDate, formatDateShort, computeLateFee, generateReceiptNo,
@@ -259,6 +260,10 @@ test('Launch checklist: pages, titles, meta, alt text, SW assets, manifest, and 
   assert.match(indexHtml, /id="rcWaBtn"/);
   assert.match(indexHtml, /id="rcPngBtn"/);
   assert.match(indexHtml, /@media print/);
+  assert.match(indexHtml, /id="bldTabs"/);
+  assert.match(indexHtml, /id="eBld"/);
+  assert.match(indexHtml, /Aai Nivas/);
+  assert.match(indexHtml, /Girls Hostel/);
 
   // Verify every asset in sw.js exists on disk
   const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -355,4 +360,40 @@ test('late fees, admission dates, rich payment entries, sorting, and receipts', 
   assert.match(csv, /Paid Date/);
   assert.match(csv, /Receipt No/);
   assert.match(csv, /RCP-202701-T11234/);
+});
+
+test('3-building support (KC, Aai Nivas, Girls Hostel)', () => {
+  assert.deepEqual(BUILDINGS.map((b) => b.id), ['kc', 'aai-nivas', 'girls-hostel']);
+  assert.equal(normalizeBuildingId(undefined), 'kc');
+  assert.equal(normalizeBuildingId('Aai Nivas'), 'aai-nivas');
+  assert.equal(normalizeBuildingId('girls hostel'), 'girls-hostel');
+  assert.equal(getBuildingName('aai-nivas'), 'Aai Nivas');
+  assert.equal(getBuildingName('girls-hostel'), 'Girls Hostel');
+  assert.equal(getBuildingName('kc'), 'KC');
+
+  const v = validateTenantInput({ name: 'Neha', rent: 6500, building: 'girls-hostel' });
+  assert.equal(v.ok, true);
+  assert.equal(v.value.building, 'girls-hostel');
+
+  const tenants = [
+    { id: 't1', name: 'Rohan', room: '101', rent: 6000 }, // legacy default -> kc
+    { id: 't2', name: 'Siddharth', room: '201', rent: 5500, building: 'aai-nivas' },
+    { id: 't3', name: 'Sneha', room: '301', rent: 6500, building: 'girls-hostel' }
+  ];
+  const payMap = new Map();
+  assert.equal(filterTenants(tenants, payMap, { tab: 'all', building: 'kc' }).length, 1);
+  assert.equal(filterTenants(tenants, payMap, { tab: 'all', building: 'aai-nivas' })[0].id, 't2');
+  assert.equal(filterTenants(tenants, payMap, { tab: 'all', building: 'girls-hostel' })[0].id, 't3');
+  assert.equal(filterTenants(tenants, payMap, { tab: 'all', query: 'aai' }).length, 1);
+
+  const txt = buildReceiptText({
+    pg: 'Hostel', receiptNo: 'RCP-202701-T31111', tenant: tenants[2],
+    monthName: 'January 2027', paidAmount: 6500, balance: 0
+  });
+  assert.match(txt, /Building: Girls Hostel/);
+
+  const csv = buildTenantsCsv(tenants, payMap, '2027-01');
+  assert.match(csv, /"Building"/);
+  assert.match(csv, /"Aai Nivas"/);
+  assert.match(csv, /"Girls Hostel"/);
 });

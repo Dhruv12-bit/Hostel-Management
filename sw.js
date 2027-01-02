@@ -1,4 +1,4 @@
-const CACHE_NAME = 'hostel-app-v8';
+const CACHE_NAME = 'hostel-app-v9';
 const ASSETS = [
   '/',
   '/index.html',
@@ -8,6 +8,7 @@ const ASSETS = [
   '/styles.css',
   '/manifest.json',
   '/lib/core.mjs',
+  '/lib/pdf.mjs',
   '/lib/resilience.mjs',
   '/icon-v2.svg',
   '/icon-192-v2.png',

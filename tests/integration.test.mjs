@@ -13,6 +13,7 @@ import {
   validateTenantInput, validatePaymentAmount, validateLateFee, validateSupportInput,
   sanitizeCsvCell, buildTenantsCsv, createIdempotencyKey
 } from '../lib/core.mjs';
+import { buildReceiptPdfBytes } from '../lib/pdf.mjs';
 import {
   withTimeout, TimeoutError, CircuitBreaker, CircuitOpenError,
   IdempotencyStore, RetryQueue, Telemetry, createTraceContext, computePercentiles
@@ -264,6 +265,8 @@ test('Launch checklist: pages, titles, meta, alt text, SW assets, manifest, and 
   assert.match(indexHtml, /id="eBld"/);
   assert.match(indexHtml, /Aai Nivas/);
   assert.match(indexHtml, /Girls Hostel/);
+  assert.match(indexHtml, /id="rcSendPdfBtn"/);
+  assert.match(indexHtml, /id="rcPdfBtn"/);
 
   // Verify every asset in sw.js exists on disk
   const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -396,4 +399,40 @@ test('3-building support (KC, Aai Nivas, Girls Hostel)', () => {
   assert.match(csv, /"Building"/);
   assert.match(csv, /"Aai Nivas"/);
   assert.match(csv, /"Girls Hostel"/);
+});
+
+test('PDF receipt generator builds valid PDF 1.4 with exact xref offsets', () => {
+  const bytes = buildReceiptPdfBytes({
+    pg: 'Shri Samarth Hostel',
+    receiptNo: 'RCP-202701-A123',
+    building: 'Aai Nivas',
+    tenantName: 'Siddharth Patil',
+    room: '204-B',
+    admissionDate: '10 Aug 2026',
+    monthName: 'January 2027',
+    paidDate: '08 Jan 2027',
+    rent: 6000,
+    lateFee: 150,
+    totalPayable: 6150,
+    paidAmount: 6150,
+    balance: 0
+  });
+  const pdf = new TextDecoder('ascii').decode(bytes);
+  assert.equal(pdf.startsWith('%PDF-1.4\n'), true);
+  assert.equal(pdf.trimEnd().endsWith('%%EOF'), true);
+  assert.equal(pdf.includes('₹'), false, 'Raw ₹ glyph breaks built-in Helvetica WinAnsi font');
+  assert.match(pdf, /RCP-202701-A123/);
+  assert.match(pdf, /Aai Nivas/);
+  assert.match(pdf, /Siddharth Patil/);
+  assert.match(pdf, /Rs\. 6,150/);
+  assert.match(pdf, /PAID IN FULL/);
+
+  // Verify every xref offset points exactly at the corresponding "N 0 obj"
+  const xrefIdx = pdf.indexOf('xref\n');
+  assert.ok(xrefIdx > 0);
+  const lines = pdf.slice(xrefIdx).split('\n');
+  for (let i = 1; i <= 6; i += 1) {
+    const offset = Number(lines[i + 2].slice(0, 10));
+    assert.equal(pdf.slice(offset, offset + `${i} 0 obj`.length), `${i} 0 obj`, `Bad xref offset for obj ${i}`);
+  }
 });

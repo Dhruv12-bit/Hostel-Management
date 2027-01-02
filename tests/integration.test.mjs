@@ -6,8 +6,10 @@ import { fileURLToPath } from 'node:url';
 
 import {
   checkRole, escapeHtml, formatINR, normalizePhone, debounce,
-  buildPaymentIndex, computeSummary, filterTenants, paginate,
-  validateTenantInput, validatePaymentAmount, validateSupportInput,
+  buildPaymentIndex, buildPaymentDetailIndex, normalizePaymentEntry,
+  isIsoDate, formatDateShort, computeLateFee, generateReceiptNo,
+  buildReceiptText, computeSummary, filterTenants, paginate,
+  validateTenantInput, validatePaymentAmount, validateLateFee, validateSupportInput,
   sanitizeCsvCell, buildTenantsCsv, createIdempotencyKey
 } from '../lib/core.mjs';
 import {
@@ -250,6 +252,13 @@ test('Launch checklist: pages, titles, meta, alt text, SW assets, manifest, and 
   assert.match(indexHtml, /auth\/cancelled-popup-request/);
   assert.match(indexHtml, /signInWithRedirect/);
   assert.match(indexHtml, /let signingIn = false/);
+  assert.match(indexHtml, /id="eAdm"/);
+  assert.match(indexHtml, /id="pDate"/);
+  assert.match(indexHtml, /id="pLate"/);
+  assert.match(indexHtml, /id="dReceipt"/);
+  assert.match(indexHtml, /id="rcWaBtn"/);
+  assert.match(indexHtml, /id="rcPngBtn"/);
+  assert.match(indexHtml, /@media print/);
 
   // Verify every asset in sw.js exists on disk
   const swJs = fs.readFileSync(path.join(ROOT, 'sw.js'), 'utf8');
@@ -274,4 +283,76 @@ test('Launch checklist: pages, titles, meta, alt text, SW assets, manifest, and 
   assert.equal(fs.existsSync(path.join(ROOT, 'firestore.rules')), true);
   assert.equal(fs.existsSync(path.join(ROOT, 'og-preview.png')), true);
   assert.equal(fs.existsSync(path.join(ROOT, 'og-preview.webp')), true);
+});
+
+test('late fees, admission dates, rich payment entries, sorting, and receipts', () => {
+  // Backward-compatible legacy numeric + rich object normalization
+  assert.deepEqual(normalizePaymentEntry(6000), { amount: 6000, lateFee: 0, paidDate: '', receiptNo: '', note: '' });
+  const rich = normalizePaymentEntry({ amount: 6200, lateFee: 200, paidDate: '2027-01-09', receiptNo: 'RCP-202701-A123' });
+  assert.equal(rich.amount, 6200);
+  assert.equal(rich.lateFee, 200);
+  assert.equal(rich.paidDate, '2027-01-09');
+
+  // Date helpers & validation
+  assert.equal(isIsoDate('2027-01-02'), true);
+  assert.equal(isIsoDate('2027-02-30'), false);
+  assert.equal(formatDateShort('2027-01-02'), '02 Jan 2027');
+  assert.equal(validateTenantInput({ name: 'Sneha', rent: 7000, admissionDate: '2027-01-02' }).ok, true);
+  assert.equal(validateTenantInput({ name: 'Sneha', rent: 7000, admissionDate: 'bad-date' }).ok, false);
+  assert.equal(validateLateFee(150).ok, true);
+  assert.equal(validateLateFee(-10).ok, false);
+
+  // Late fee computation (daily & flat & on-time)
+  assert.deepEqual(computeLateFee({ monthKey: '2027-01', paidDate: '2027-01-05', dueDay: 5, feeType: 'daily', feeAmount: 50 }), { daysLate: 0, lateFee: 0, dueDate: '2027-01-05' });
+  assert.deepEqual(computeLateFee({ monthKey: '2027-01', paidDate: '2027-01-09', dueDay: 5, feeType: 'daily', feeAmount: 50 }), { daysLate: 4, lateFee: 200, dueDate: '2027-01-05' });
+  assert.deepEqual(computeLateFee({ monthKey: '2027-01', paidDate: '2027-01-09', dueDay: 5, feeType: 'flat', feeAmount: 250 }), { daysLate: 4, lateFee: 250, dueDate: '2027-01-05' });
+
+  // Receipt generation & summary with late fees
+  const tenants = [
+    { id: 't1', name: 'Riya', room: '201', phone: '9876543210', rent: 6000, admissionDate: '2026-08-15' },
+    { id: 't2', name: 'Amit', room: '102', phone: '9876500000', rent: 5500, admissionDate: '2027-01-01' }
+  ];
+  const pay = {
+    '2027-01': {
+      t1: { amount: 6200, lateFee: 200, paidDate: '2027-01-09', receiptNo: 'RCP-202701-T11234' },
+      t2: 3000
+    }
+  };
+  const payMap = buildPaymentIndex(pay, '2027-01');
+  const detailMap = buildPaymentDetailIndex(pay, '2027-01');
+  assert.equal(payMap.get('t1'), 6200);
+  assert.equal(payMap.get('t2'), 3000);
+  const sum = computeSummary(tenants, payMap, detailMap);
+  assert.equal(sum.totalRent, 11500);
+  assert.equal(sum.totalLateFees, 200);
+  assert.equal(sum.totalPayable, 11700);
+  assert.equal(sum.received, 9200);
+  assert.equal(sum.due, 2500);
+  assert.equal(sum.paidCount, 1);
+  assert.equal(sum.dueCount, 1);
+
+  // Sorting & admission date search
+  assert.equal(filterTenants(tenants, payMap, { tab: 'all', sort: 'admission', detailMap })[0].id, 't2');
+  assert.equal(filterTenants(tenants, payMap, { tab: 'all', sort: 'room', detailMap })[0].id, 't2');
+  assert.equal(filterTenants(tenants, payMap, { tab: 'all', query: 'aug 2026', detailMap }).length, 1);
+
+  // Receipt text & ID
+  const rcNo = generateReceiptNo('2027-01', 't1');
+  assert.match(rcNo, /^RCP-202701-/);
+  const txt = buildReceiptText({
+    pg: 'Shri Samarth Hostel', receiptNo: rcNo, tenant: tenants[0], monthName: 'January 2027',
+    paidAmount: 6200, lateFee: 200, paidDate: '2027-01-09', balance: 0
+  });
+  assert.match(txt, /PAID IN FULL/);
+  assert.match(txt, /Late Fee: ₹200/);
+  assert.match(txt, /Admission Date: 15 Aug 2026/);
+  assert.match(txt, /Paid Date: 09 Jan 2027/);
+
+  // Extended CSV columns
+  const csv = buildTenantsCsv(tenants, payMap, '2027-01', detailMap);
+  assert.match(csv, /Admission Date/);
+  assert.match(csv, /Late Fee/);
+  assert.match(csv, /Paid Date/);
+  assert.match(csv, /Receipt No/);
+  assert.match(csv, /RCP-202701-T11234/);
 });

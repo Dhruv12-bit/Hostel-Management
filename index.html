@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>Hostel Management — Owner Rent-Tracking Dashboard</title>
-<meta name="description" content="Manage hostel and PG tenants, track monthly rent dues, send WhatsApp reminders, export backups, and sync securely offline with Firebase." />
+<meta name="description" content="Manage hostel and PG tenants, track admission dates, monthly rent, late fees, payment dates, instant WhatsApp receipts, backups, and secure Firebase sync." />
 <meta name="theme-color" content="#0f766e" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#08100f" media="(prefers-color-scheme: dark)" />
 <meta name="mobile-web-app-capable" content="yes" />
@@ -20,14 +20,14 @@
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="Hostel Management" />
 <meta property="og:title" content="Hostel Management — Owner Rent-Tracking Dashboard" />
-<meta property="og:description" content="Track tenants, monthly rent dues, backups, and WhatsApp reminders — offline ready PWA." />
+<meta property="og:description" content="Track tenants, admission dates, late fees, payment dates, and WhatsApp rent receipts — offline ready PWA." />
 <meta property="og:url" content="https://hostel-management-omega-seven.vercel.app/" />
 <meta property="og:image" content="https://hostel-management-omega-seven.vercel.app/og-preview.png" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="twitter:title" content="Hostel Management — Owner Rent-Tracking Dashboard" />
-<meta name="twitter:description" content="Track tenants, monthly rent dues, backups, and WhatsApp reminders — offline ready PWA." />
+<meta name="twitter:description" content="Track tenants, admission dates, late fees, payment dates, and WhatsApp rent receipts — offline ready PWA." />
 <meta name="twitter:image" content="https://hostel-management-omega-seven.vercel.app/og-preview.png" />
 <script>
   try {
@@ -49,10 +49,11 @@
   color-scheme:light dark;
   --bg:#eef3f2;--bg-2:#e2ebe9;
   --mesh-1:rgba(15,118,110,.20);--mesh-2:rgba(14,165,233,.13);--mesh-3:rgba(16,185,129,.12);
-  --card:rgba(255,255,255,.78);--card-solid:#ffffff;--tx:#0f1d1a;--mut:#4b5f5a;
+  --card:rgba(255,255,255,.82);--card-solid:#ffffff;--tx:#0f1d1a;--mut:#4b5f5a;
   --bd:rgba(15,29,26,.11);--pri:#0f766e;--pri-d:#0b5d57;--pri-glow:rgba(15,118,110,.28);--on:#fff;
   --red:#c2410c;--redbg:rgba(255,237,213,.95);--grn:#15803d;--grnbg:rgba(220,252,231,.95);
-  --amb:#a16207;--ambbg:rgba(254,243,199,.95);--skel:#dfe7e5;--skel-hi:#eff4f3;
+  --amb:#a16207;--ambbg:rgba(254,243,199,.95);--blu:#0369a1;--blubg:rgba(224,242,254,.95);
+  --skel:#dfe7e5;--skel-hi:#eff4f3;
   --sheen:rgba(255,255,255,.45);
   --shadow-3d:0 1px 0 rgba(255,255,255,.85) inset,0 14px 32px -16px rgba(15,29,26,.20),0 3px 8px -3px rgba(15,29,26,.09);
   --shadow-float:0 18px 36px -12px rgba(15,118,110,.45),0 2px 0 rgba(255,255,255,.32) inset;
@@ -62,10 +63,11 @@
   :root:not([data-theme="light"]){
     --bg:#07100f;--bg-2:#0d1a18;
     --mesh-1:rgba(45,212,191,.18);--mesh-2:rgba(14,165,233,.13);--mesh-3:rgba(16,185,129,.11);
-    --card:rgba(18,30,28,.76);--card-solid:#13211f;--tx:#eef7f5;--mut:#95b0a9;
+    --card:rgba(18,30,28,.80);--card-solid:#13211f;--tx:#eef7f5;--mut:#95b0a9;
     --bd:rgba(238,247,245,.11);--pri:#2dd4bf;--pri-d:#5eead4;--pri-glow:rgba(45,212,191,.28);--on:#04201c;
     --red:#fdba74;--redbg:rgba(66,32,12,.92);--grn:#86efac;--grnbg:rgba(14,50,29,.92);
-    --amb:#fde68a;--ambbg:rgba(56,43,10,.92);--skel:#1c2c29;--skel-hi:#263a36;
+    --amb:#fde68a;--ambbg:rgba(56,43,10,.92);--blu:#7dd3fc;--blubg:rgba(12,50,74,.92);
+    --skel:#1c2c29;--skel-hi:#263a36;
     --sheen:rgba(94,234,212,.14);
     --shadow-3d:0 1px 0 rgba(255,255,255,.09) inset,0 18px 38px -16px rgba(0,0,0,.62),0 4px 10px -4px rgba(0,0,0,.38);
     --shadow-float:0 18px 36px -12px rgba(45,212,191,.36),0 1px 0 rgba(255,255,255,.28) inset;
@@ -74,10 +76,11 @@
 :root[data-theme="dark"]{
   --bg:#07100f;--bg-2:#0d1a18;
   --mesh-1:rgba(45,212,191,.18);--mesh-2:rgba(14,165,233,.13);--mesh-3:rgba(16,185,129,.11);
-  --card:rgba(18,30,28,.76);--card-solid:#13211f;--tx:#eef7f5;--mut:#95b0a9;
+  --card:rgba(18,30,28,.80);--card-solid:#13211f;--tx:#eef7f5;--mut:#95b0a9;
   --bd:rgba(238,247,245,.11);--pri:#2dd4bf;--pri-d:#5eead4;--pri-glow:rgba(45,212,191,.28);--on:#04201c;
   --red:#fdba74;--redbg:rgba(66,32,12,.92);--grn:#86efac;--grnbg:rgba(14,50,29,.92);
-  --amb:#fde68a;--ambbg:rgba(56,43,10,.92);--skel:#1c2c29;--skel-hi:#263a36;
+  --amb:#fde68a;--ambbg:rgba(56,43,10,.92);--blu:#7dd3fc;--blubg:rgba(12,50,74,.92);
+  --skel:#1c2c29;--skel-hi:#263a36;
   --sheen:rgba(94,234,212,.14);
   --shadow-3d:0 1px 0 rgba(255,255,255,.09) inset,0 18px 38px -16px rgba(0,0,0,.62),0 4px 10px -4px rgba(0,0,0,.38);
   --shadow-float:0 18px 36px -12px rgba(45,212,191,.36),0 1px 0 rgba(255,255,255,.28) inset;
@@ -85,50 +88,37 @@
 
 *,*::before,*::after{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
-html{
-  background:var(--bg);
-  scroll-padding-top:env(safe-area-inset-top,0px);
-  scrollbar-width:thin;
-  -webkit-text-size-adjust:100%;
-}
+html{background:var(--bg);scroll-padding-top:env(safe-area-inset-top,0px);scrollbar-width:thin;-webkit-text-size-adjust:100%}
 body{
   background:linear-gradient(180deg,var(--bg),var(--bg-2));
-  color:var(--tx);
-  font:16px/1.45 var(--font);
-  max-width:860px;margin:0 auto;
-  padding:0 max(14px,env(safe-area-inset-right,0px)) calc(108px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
+  color:var(--tx);font:16px/1.45 var(--font);
+  max-width:900px;margin:0 auto;
+  padding:0 max(14px,env(safe-area-inset-right,0px)) calc(110px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px));
   font-variant-numeric:tabular-nums;
-  overscroll-behavior-y:contain;
-  position:relative;
-  overflow-x:hidden;
+  overscroll-behavior-y:contain;position:relative;overflow-x:hidden;
 }
 
-/* ── Ambient GPU-accelerated 3D Aura Mesh ────────────────────────────────── */
+/* ── Ambient Aura Mesh ───────────────────────────────────────────────────── */
 .ambient-bg{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.orb{position:absolute;border-radius:50%;filter:blur(68px);opacity:.9;will-change:transform}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.9;will-change:transform}
 .orb-1{width:min(70vw,540px);height:min(70vw,540px);background:var(--mesh-1);top:-140px;left:-120px;animation:driftA 18s ease-in-out infinite alternate}
 .orb-2{width:min(65vw,480px);height:min(65vw,480px);background:var(--mesh-2);top:12%;right:-150px;animation:driftB 22s ease-in-out infinite alternate}
 .orb-3{width:min(60vw,460px);height:min(60vw,460px);background:var(--mesh-3);bottom:-150px;left:22%;animation:driftA 26s ease-in-out infinite alternate-reverse}
 @keyframes driftA{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(34px,26px,0) scale(1.08)}}
 @keyframes driftB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-32px,30px,0) scale(1.06)}}
 
-/* ── Reusable 3D Glass Card + Specular Sheen ─────────────────────────────── */
+/* ── 3D Glass Card + Specular Sheen ──────────────────────────────────────── */
 .card-3d{
-  position:relative;
-  background:var(--card);
-  border:1px solid var(--bd);
-  border-radius:18px;
+  position:relative;background:var(--card);border:1px solid var(--bd);border-radius:18px;
   box-shadow:var(--shadow-3d);
-  -webkit-backdrop-filter:blur(18px) saturate(145%);
-  backdrop-filter:blur(18px) saturate(145%);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);backdrop-filter:blur(18px) saturate(145%);
   transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateZ(0);
   transform-style:preserve-3d;
   transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .24s ease,border-color .2s ease;
   overflow:hidden;
 }
 .card-3d::before{
-  content:"";
-  position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+  content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;
   background:radial-gradient(280px circle at var(--mx,50%) var(--my,0%),var(--sheen),transparent 65%);
   opacity:0;transition:opacity .25s ease;
 }
@@ -139,18 +129,11 @@ body{
 .card-3d:active{transform:perspective(1100px) scale(.988) translateZ(0)}
 
 /* ── Header ──────────────────────────────────────────────────────────────── */
-header{
-  position:sticky;top:0;z-index:10;
-  padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px;
-}
+header{position:sticky;top:0;z-index:10;padding:calc(10px + env(safe-area-inset-top,0px)) 0 10px}
 .hdr-glass{
-  background:var(--card);
-  border:1px solid var(--bd);
-  border-radius:20px;
-  padding:10px 12px;
+  background:var(--card);border:1px solid var(--bd);border-radius:20px;padding:10px 12px;
   box-shadow:var(--shadow-3d);
-  -webkit-backdrop-filter:blur(20px) saturate(150%);
-  backdrop-filter:blur(20px) saturate(150%);
+  -webkit-backdrop-filter:blur(20px) saturate(150%);backdrop-filter:blur(20px) saturate(150%);
 }
 h1{font-size:19px;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:40px}
 .brand-row{display:inline-flex;align-items:center;gap:9px;min-width:0}
@@ -158,59 +141,53 @@ h1{font-size:19px;margin:0 0 8px;display:flex;justify-content:space-between;alig
 .brand-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:750;letter-spacing:-.015em}
 .role-pill{font-size:10px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:99px;background:var(--grnbg);color:var(--grn);flex-shrink:0;border:1px solid rgba(21,128,61,.2)}
 .hdr-btns{display:inline-flex;align-items:center;gap:2px;flex-shrink:0}
-.mn{
-  display:flex;align-items:center;justify-content:space-between;
-  background:var(--card-solid);border:1px solid var(--bd);
-  border-radius:13px;padding:3px 4px;min-height:44px;
-}
+.mn{display:flex;align-items:center;justify-content:space-between;background:var(--card-solid);border:1px solid var(--bd);border-radius:13px;padding:3px 4px;min-height:44px}
 .mn b{font-size:15.5px;letter-spacing:-.01em}
 
 button{
-  font:inherit;cursor:pointer;border:0;border-radius:11px;padding:10px 14px;
+  font:inherit;cursor:pointer;border:0;border-radius:11px;padding:10px 13px;
   background:rgba(128,148,144,.16);color:var(--tx);
   -webkit-appearance:none;appearance:none;
   transition:transform .14s cubic-bezier(.22,1,.36,1),background .18s ease,box-shadow .2s ease;
 }
 button:active:not(:disabled){transform:scale(.96)}
 button:disabled{opacity:.55;cursor:not-allowed}
-button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
-button.p{
-  background:linear-gradient(135deg,var(--pri),var(--pri-d));color:var(--on);font-weight:700;
-  box-shadow:0 8px 18px -8px var(--pri-glow),0 1px 0 rgba(255,255,255,.25) inset;
-}
-button.wa{
-  background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:700;
-  box-shadow:0 8px 16px -8px rgba(22,163,74,.45),0 1px 0 rgba(255,255,255,.2) inset;
-}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+button.p{background:linear-gradient(135deg,var(--pri),var(--pri-d));color:var(--on);font-weight:700;box-shadow:0 8px 18px -8px var(--pri-glow),0 1px 0 rgba(255,255,255,.25) inset}
+button.wa{background:linear-gradient(135deg,#16a34a,#15803d);color:#fff;font-weight:700;box-shadow:0 8px 16px -8px rgba(22,163,74,.45),0 1px 0 rgba(255,255,255,.2) inset}
+button.rcpt{background:var(--blubg);color:var(--blu);font-weight:700;border:1px solid rgba(3,105,161,.2)}
 button.g{background:transparent;padding:8px 9px;font-size:15px}
 button.g:hover{background:rgba(128,148,144,.14)}
 button.danger{background:var(--redbg);color:var(--red);font-weight:700}
 
-/* ── Summary KPI Grid + Live Collection Progress Bar ─────────────────────── */
+/* ── Summary KPI Grid & Progress ─────────────────────────────────────────── */
 .sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0 8px}
-.kpi{padding:12px 12px 11px;min-height:74px;display:flex;flex-direction:column;justify-content:center}
-.kpi small{color:var(--mut);display:block;font-size:11.5px;font-weight:650;text-transform:uppercase;letter-spacing:.05em}
-.kpi b{font-size:clamp(16px,3.6vw,21px);display:block;margin-top:3px;letter-spacing:-.02em}
+.kpi{padding:12px 12px 11px;min-height:76px;display:flex;flex-direction:column;justify-content:center}
+.kpi small{color:var(--mut);display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.kpi b{font-size:clamp(16px,3.6vw,22px);display:block;margin-top:3px;letter-spacing:-.02em}
 .kpi.pe b{color:var(--red)}
 .kpi.ok b{color:var(--grn)}
 
 .progress-card{padding:11px 14px;margin-bottom:12px}
-.progress-top{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:650;color:var(--mut);margin-bottom:7px}
+.progress-top{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;font-weight:650;color:var(--mut);margin-bottom:7px}
 .progress-top strong{color:var(--tx)}
+.late-summary-pill{font-size:11px;font-weight:750;padding:2px 8px;border-radius:99px;background:var(--ambbg);color:var(--amb)}
 .progress-track{height:9px;border-radius:99px;background:rgba(128,148,144,.2);overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.12)}
 .progress-fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--pri),#10b981);transition:width .55s cubic-bezier(.22,1,.36,1)}
 
-/* ── Search & Segmented Tabs ─────────────────────────────────────────────── */
-.search-wrap{position:relative;margin:8px 0 10px}
-.search-input{
-  width:100%;font:inherit;font-size:16px;padding:11px 40px 11px 14px;
-  border-radius:14px;border:1px solid var(--bd);background:var(--card);color:var(--tx);
+/* ── Search + Sort Toolbar ───────────────────────────────────────────────── */
+.toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:8px 0 10px;align-items:center}
+.search-wrap{position:relative}
+.search-input,.sort-select{
+  font:inherit;font-size:16px;padding:10px 14px;border-radius:14px;
+  border:1px solid var(--bd);background:var(--card);color:var(--tx);
   min-height:46px;box-shadow:var(--shadow-3d);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
-  -webkit-appearance:none;appearance:none;
 }
-.search-input:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-glow)}
-.search-clear{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:transparent;padding:6px 10px;color:var(--mut);font-size:18px}
+.search-input{width:100%;padding-right:38px;-webkit-appearance:none;appearance:none}
+.sort-select{padding-right:28px;font-size:14px;font-weight:650;max-width:165px}
+.search-input:focus,.sort-select:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-glow)}
+.search-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);background:transparent;padding:6px 10px;color:var(--mut);font-size:18px}
 
 .tabs{
   display:flex;gap:5px;margin:8px 0 12px;padding:4px;
@@ -218,23 +195,18 @@ button.danger{background:var(--redbg);color:var(--red);font-weight:700}
   box-shadow:var(--shadow-3d);
   -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
 }
-.tabs button{flex:1;padding:9px 4px;font-size:14px;background:transparent;border-radius:10px;font-weight:600;color:var(--mut)}
-.tabs button.on{
-  background:linear-gradient(135deg,var(--pri),var(--pri-d));color:var(--on);
-  box-shadow:0 6px 14px -6px var(--pri-glow);
-}
+.tabs button{flex:1;padding:9px 4px;font-size:14px;background:transparent;border-radius:10px;font-weight:650;color:var(--mut)}
+.tabs button.on{background:linear-gradient(135deg,var(--pri),var(--pri-d));color:var(--on);box-shadow:0 6px 14px -6px var(--pri-glow)}
 
 .bar{display:flex;gap:8px;margin-bottom:12px}
 .bar button{flex:1;padding:11px 14px;border-radius:13px}
 
 /* ── Tenant Cards Grid ───────────────────────────────────────────────────── */
 .list-grid{display:grid;gap:12px;perspective:1200px}
-@media (min-width:620px){
-  .list-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
+@media (min-width:640px){.list-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .t{
-  padding:14px;display:flex;flex-direction:column;justify-content:space-between;min-height:124px;
-  animation:cardEnter .34s cubic-bezier(.22,1,.36,1) backwards;
+  padding:14px;display:flex;flex-direction:column;justify-content:space-between;min-height:136px;
+  animation:cardEnter .32s cubic-bezier(.22,1,.36,1) backwards;
 }
 @keyframes cardEnter{
   from{opacity:0;transform:perspective(900px) rotateX(8deg) translateY(10px) scale(.98)}
@@ -243,16 +215,20 @@ button.danger{background:var(--redbg);color:var(--red);font-weight:700}
 .r1{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .t-head{display:flex;gap:10px;align-items:flex-start;min-width:0}
 .avatar{
-  width:38px;height:38px;border-radius:12px;display:grid;place-items:center;
+  width:40px;height:40px;border-radius:12px;display:grid;place-items:center;
   color:#fff;font-weight:800;font-size:14px;flex-shrink:0;
   box-shadow:0 6px 14px -6px rgba(0,0,0,.3),inset 0 1px 0 rgba(255,255,255,.32);
 }
 .nm{font-weight:700;font-size:15.5px;overflow-wrap:anywhere;line-height:1.25}
 .sub{color:var(--mut);font-size:13px;margin-top:2px}
+.meta-row{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.meta-pill{font-size:11px;font-weight:650;padding:2.5px 8px;border-radius:99px;background:rgba(128,148,144,.13);color:var(--mut);border:1px solid var(--bd)}
+.meta-pill.paid{background:var(--grnbg);color:var(--grn);border-color:rgba(21,128,61,.18)}
+.meta-pill.late{background:var(--ambbg);color:var(--amb);border-color:rgba(161,98,7,.22)}
 .chip{font-size:11.5px;font-weight:750;padding:4px 10px;border-radius:99px;white-space:nowrap;flex-shrink:0}
 .c-p{background:var(--redbg);color:var(--red)}.c-d{background:var(--grnbg);color:var(--grn)}.c-h{background:var(--ambbg);color:var(--amb)}
-.act{display:flex;gap:7px;margin-top:12px}
-.act button{flex:1;padding:9px 6px;font-size:13.5px;border-radius:10px}
+.act{display:flex;flex-wrap:wrap;gap:6px;margin-top:11px}
+.act button{flex:1;min-width:70px;padding:8.5px 8px;font-size:13px;border-radius:10px}
 
 .empty{
   text-align:center;color:var(--mut);padding:42px 18px;
@@ -269,76 +245,88 @@ button.danger{background:var(--redbg);color:var(--red);font-weight:700}
   border-radius:99px;padding:15px 24px;z-index:25;font-size:15.5px;
   box-shadow:var(--shadow-float);
 }
-@media (hover:hover) and (pointer:fine){
-  .fab:hover{transform:translateY(-3px) scale(1.02)}
-}
+@media (hover:hover) and (pointer:fine){.fab:hover{transform:translateY(-3px) scale(1.02)}}
 
-/* ── Modals / Dialogs (Firefox, Safari & Chrome compatible) ─────────────── */
+/* ── Dialogs ─────────────────────────────────────────────────────────────── */
 dialog{
-  border:1px solid var(--bd);border-radius:20px;
+  border:1px solid var(--bd);border-radius:22px;
   background:var(--card-solid);color:var(--tx);
-  width:min(92vw,440px);max-height:88dvh;max-height:88vh;
+  width:min(94vw,460px);max-height:90dvh;max-height:90vh;
   overflow-y:auto;-webkit-overflow-scrolling:touch;
-  padding:20px;box-shadow:0 28px 60px -18px rgba(0,0,0,.45);
+  padding:20px;box-shadow:0 28px 60px -18px rgba(0,0,0,.48);
 }
-dialog::backdrop{background:rgba(4,12,11,.56);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-dialog h2{margin:0 0 10px;font-size:19px;letter-spacing:-.015em}
-label{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px;font-weight:650}
-input,textarea{
-  width:100%;font:inherit;font-size:16px;padding:11px 12px;
+dialog::backdrop{background:rgba(4,12,11,.58);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog h2{margin:0 0 8px;font-size:19px;letter-spacing:-.015em}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:440px){.fgrid{grid-template-columns:1fr}}
+label{display:block;font-size:12.5px;color:var(--mut);margin:9px 0 4px;font-weight:700}
+input,textarea,select{
+  width:100%;font:inherit;font-size:16px;padding:10px 12px;
   border-radius:11px;border:1px solid var(--bd);background:var(--bg);color:var(--tx);
-  -webkit-appearance:none;appearance:none;
 }
-textarea{min-height:96px;resize:vertical}
-.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row button{flex:1}
+input:not([type="checkbox"]),textarea{-webkit-appearance:none;appearance:none}
+input[type="checkbox"]{width:auto;margin:0;accent-color:var(--pri);transform:scale(1.15)}
+textarea{min-height:88px;resize:vertical}
+.check-row{display:flex;align-items:center;gap:9px;margin-top:12px;font-size:13.5px;color:var(--tx);font-weight:600;cursor:pointer}
+.late-hint{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  background:var(--ambbg);color:var(--amb);border-radius:10px;padding:8px 10px;
+  font-size:12.5px;font-weight:650;margin-top:8px;
+}
+.late-hint button{padding:5px 10px;font-size:12px;background:rgba(255,255,255,.72);color:#78350f;border-radius:8px;font-weight:700}
+.payable-preview{
+  display:flex;justify-content:space-between;align-items:center;
+  background:var(--bg);border:1px solid var(--bd);border-radius:11px;
+  padding:9px 12px;margin-top:10px;font-size:14px;font-weight:650;
+}
+.payable-preview strong{color:var(--pri);font-size:16px}
+.row{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}.row button,.row a{flex:1;text-align:center}
 .rem{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd)}
 .rem a{background:#16a34a;color:#fff;text-decoration:none;font-weight:700;padding:8px 13px;border-radius:10px;font-size:14px}
 .rem a.sent{background:rgba(128,148,144,.2);color:var(--mut)}
+
+/* ── Receipt Card (3D Printable Ticket) ──────────────────────────────────── */
+.receipt-card{
+  background:#ffffff;color:#0f1d1a;border-radius:16px;padding:18px;
+  border:1px solid #d5e0dd;box-shadow:0 12px 26px -14px rgba(15,29,26,.25);
+  position:relative;overflow:hidden;
+}
+.receipt-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding-bottom:12px;border-bottom:1.5px dashed #cbd6d3}
+.receipt-brand{font-weight:800;font-size:18px;color:#0f766e;line-height:1.15}
+.receipt-sub{font-size:11.5px;font-weight:700;color:#52635f;letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+.receipt-stamp{font-size:11px;font-weight:800;padding:4px 9px;border-radius:99px;letter-spacing:.05em;border:1.5px solid #15803d;color:#15803d;background:#dcfce7;white-space:nowrap}
+.receipt-stamp.partial{border-color:#a16207;color:#a16207;background:#fef3c7}
+.receipt-rows{display:grid;gap:7px;padding:12px 0;border-bottom:1.5px dashed #cbd6d3;font-size:13.5px}
+.rline{display:flex;justify-content:space-between;gap:12px}
+.rline span{color:#52635f}
+.rline strong{color:#0f1d1a;text-align:right}
+.receipt-total{display:flex;justify-content:space-between;align-items:center;padding-top:12px;font-size:16px;font-weight:800;color:#0f766e}
+.receipt-foot{margin-top:10px;text-align:center;font-size:11.5px;color:#64748b}
+
 .tip{font-size:12px;color:var(--mut);text-align:center;margin-top:18px;min-height:18px}
 .links{text-align:center;font-size:13px;color:var(--mut);margin-top:8px}
 .links a{color:var(--pri);text-decoration:none;margin:0 6px;font-weight:600}
 .links a:hover{text-decoration:underline}
 .diag-box{background:var(--bg);border:1px solid var(--bd);border-radius:12px;padding:11px;font-size:12px;line-height:1.55;margin-top:12px;color:var(--mut)}
 .diag-box strong{color:var(--tx)}
+.section-label{font-weight:750;font-size:13.5px;color:var(--tx);margin:14px 0 4px;display:flex;align-items:center;gap:6px}
+.hr{border:0;border-top:1px solid var(--bd);margin:14px 0 6px}
 
-/* ── Skeletons ───────────────────────────────────────────────────────────── */
+/* ── Skeletons & Auth Stage ──────────────────────────────────────────────── */
 .skeleton{background:linear-gradient(90deg,var(--skel) 25%,var(--skel-hi) 50%,var(--skel) 75%);background-size:200% 100%;animation:shimmer 1.3s ease-in-out infinite;border-radius:16px}
-.skel-card{height:124px}
+.skel-card{height:136px}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
-/* ── 3D Login Stage ──────────────────────────────────────────────────────── */
-.auth-screen{
-  display:flex;flex-direction:column;align-items:center;justify-content:center;
-  min-height:100vh;min-height:100dvh;text-align:center;
-  padding:calc(24px + env(safe-area-inset-top,0px)) 12px calc(32px + env(safe-area-inset-bottom,0px));
-  perspective:1200px;
-}
-.auth-card{
-  width:min(100%,420px);padding:34px 24px 28px;border-radius:26px;
-}
-.logo-3d{
-  width:80px;height:80px;margin:0 auto 16px;border-radius:22px;
-  display:grid;place-items:center;
-  background:linear-gradient(145deg,#14b8a6,#0f766e);
-  box-shadow:0 20px 36px -14px var(--pri-glow),0 2px 0 rgba(255,255,255,.35) inset,0 -4px 10px rgba(0,0,0,.18) inset;
-  animation:float3d 5s ease-in-out infinite;
-  transform:translateZ(26px);
-}
+.auth-screen{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;min-height:100dvh;text-align:center;padding:calc(24px + env(safe-area-inset-top,0px)) 12px calc(32px + env(safe-area-inset-bottom,0px));perspective:1200px}
+.auth-card{width:min(100%,420px);padding:34px 24px 28px;border-radius:26px}
+.logo-3d{width:80px;height:80px;margin:0 auto 16px;border-radius:22px;display:grid;place-items:center;background:linear-gradient(145deg,#14b8a6,#0f766e);box-shadow:0 20px 36px -14px var(--pri-glow),0 2px 0 rgba(255,255,255,.35) inset,0 -4px 10px rgba(0,0,0,.18) inset;animation:float3d 5s ease-in-out infinite;transform:translateZ(26px)}
 .logo-3d img{width:54px;height:54px;border-radius:14px;display:block}
-@keyframes float3d{
-  0%,100%{transform:translateY(0) translateZ(26px) rotateZ(-1deg)}
-  50%{transform:translateY(-6px) translateZ(34px) rotateZ(1deg)}
-}
+@keyframes float3d{0%,100%{transform:translateY(0) translateZ(26px) rotateZ(-1deg)}50%{transform:translateY(-6px) translateZ(34px) rotateZ(1deg)}}
 .auth-card h2{font-size:27px;margin:0 0 8px;letter-spacing:-.025em}
 .auth-card p{color:var(--mut);margin:0 0 22px;font-size:14.5px;line-height:1.5}
 .os-hint{font-size:11.5px;color:var(--mut);margin-top:12px}
 
 .toast-host{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);z-index:60;display:grid;gap:6px;width:min(92vw,420px);pointer-events:none}
-.toast{
-  background:rgba(15,29,26,.94);color:#f4f6f5;padding:11px 15px;border-radius:12px;
-  font-size:14px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.32);text-align:center;
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-}
+.toast{background:rgba(15,29,26,.94);color:#f4f6f5;padding:11px 15px;border-radius:12px;font-size:14px;font-weight:600;box-shadow:0 12px 28px rgba(0,0,0,.32);text-align:center;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .toast.err{background:rgba(154,52,18,.95)}
 
 @view-transition{navigation:auto}
@@ -347,10 +335,20 @@ textarea{min-height:96px;resize:vertical}
   .card-3d,.card-3d:hover,.card-3d:active{transform:none!important}
   *,*::before,*::after{transition-duration:0.01ms!important}
 }
-@media (max-width:400px){
-  .sum{gap:7px}
-  .kpi{padding:10px 9px}
+@media (max-width:480px){
+  .toolbar{grid-template-columns:1fr}
+  .sort-select{max-width:none;width:100%}
+  .sum{gap:7px}.kpi{padding:10px 9px}
   .hdr-btns button.g{padding:7px 7px;font-size:14px}
+}
+/* Clean Print Mode: prints ONLY the receipt card */
+@media print{
+  body>*:not(#app-container){display:none!important}
+  #app-container>*:not(#dReceipt){display:none!important}
+  .ambient-bg{display:none!important}
+  dialog#dReceipt{position:static;display:block;border:0;box-shadow:none;padding:0;width:100%;max-width:460px;margin:0 auto;background:#fff}
+  #dReceipt .no-print{display:none!important}
+  .receipt-card{box-shadow:none;border:1px solid #aaa}
 }
 </style>
 </head>
@@ -373,7 +371,7 @@ textarea{min-height:96px;resize:vertical}
       </picture>
     </div>
     <h2>Hostel Management</h2>
-    <p id="authStatus">Owner rent-tracking dashboard with live cloud sync, offline queue, and WhatsApp reminders.</p>
+    <p id="authStatus">Owner rent-tracking dashboard with late fees, admission dates, WhatsApp receipts, and offline sync.</p>
     <button id="btnLogin" type="button" class="p" style="width:100%;padding:13px 24px;font-size:16px;border-radius:14px;">Sign in with Google</button>
     <div class="os-hint">Tip: Install as an app from your browser menu for instant full-screen access.</div>
     <p class="links" style="margin-top:16px;margin-bottom:0;">
@@ -386,9 +384,9 @@ textarea{min-height:96px;resize:vertical}
 <section id="loading-container" style="display:none;padding-top:14px;" aria-label="Loading dashboard">
   <div class="skeleton" style="height:104px;margin-bottom:12px;"></div>
   <div class="sum">
-    <div class="skeleton" style="height:74px;"></div>
-    <div class="skeleton" style="height:74px;"></div>
-    <div class="skeleton" style="height:74px;"></div>
+    <div class="skeleton" style="height:76px;"></div>
+    <div class="skeleton" style="height:76px;"></div>
+    <div class="skeleton" style="height:76px;"></div>
   </div>
   <div class="skeleton" style="height:46px;margin:10px 0;"></div>
   <div class="list-grid">
@@ -415,7 +413,7 @@ textarea{min-height:96px;resize:vertical}
         <span class="hdr-btns">
           <button class="g" id="themeBtn" type="button" title="Switch theme" aria-label="Switch theme">🌓</button>
           <button class="g" id="inst" type="button" hidden>Install</button>
-          <button class="g" id="set" type="button" title="Settings & Backups" aria-label="Settings and Backups">⚙️</button>
+          <button class="g" id="set" type="button" title="Settings, Late Fees & Backups" aria-label="Settings, Late Fees and Backups">⚙️</button>
           <button class="g" id="btnLogout" type="button" title="Sign out" aria-label="Sign out">Out</button>
         </span>
       </h1>
@@ -432,14 +430,25 @@ textarea{min-height:96px;resize:vertical}
   <div class="card-3d progress-card" id="progressCard" aria-label="Monthly collection progress">
     <div class="progress-top">
       <span>Collection progress</span>
-      <strong id="progressLabel">0% collected</strong>
+      <span style="display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span class="late-summary-pill" id="lateSummaryPill" hidden>Late fees: ₹0</span>
+        <strong id="progressLabel">0% collected</strong>
+      </span>
     </div>
     <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
   </div>
 
-  <div class="search-wrap">
-    <input id="searchInput" class="search-input" type="search" placeholder="Search tenant, room, or phone… (press /)" aria-label="Search tenants" autocomplete="off" />
-    <button type="button" id="searchClear" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+  <div class="toolbar">
+    <div class="search-wrap">
+      <input id="searchInput" class="search-input" type="search" placeholder="Search name, room, phone, or date… (/)" aria-label="Search tenants" autocomplete="off" />
+      <button type="button" id="searchClear" class="search-clear" aria-label="Clear search" hidden>&times;</button>
+    </div>
+    <select id="sortSelect" class="sort-select" aria-label="Sort tenants">
+      <option value="due">Sort: Due highest</option>
+      <option value="name">Sort: Name A–Z</option>
+      <option value="room">Sort: Room</option>
+      <option value="admission">Sort: Newest admitted</option>
+    </select>
   </div>
 
   <div class="tabs" id="tabs" role="tablist" aria-label="Filter tenants"></div>
@@ -458,9 +467,14 @@ textarea{min-height:96px;resize:vertical}
   <dialog id="dEdit">
     <h2 id="eT">Tenant</h2>
     <label for="eName">Name *</label><input id="eName" maxlength="120" autocomplete="off" />
-    <label for="eRoom">Room / Bed</label><input id="eRoom" maxlength="40" autocomplete="off" />
-    <label for="ePhone">WhatsApp number</label><input id="ePhone" type="tel" inputmode="tel" placeholder="9876543210" maxlength="24" />
-    <label for="eRent">Monthly rent (₹) *</label><input id="eRent" type="number" inputmode="numeric" min="1" max="500000" />
+    <div class="fgrid">
+      <div><label for="eRoom">Room / Bed</label><input id="eRoom" maxlength="40" autocomplete="off" placeholder="e.g., 101-A" /></div>
+      <div><label for="eAdm">Admission Date</label><input id="eAdm" type="date" /></div>
+    </div>
+    <div class="fgrid">
+      <div><label for="ePhone">WhatsApp number</label><input id="ePhone" type="tel" inputmode="tel" placeholder="9876543210" maxlength="24" /></div>
+      <div><label for="eRent">Monthly rent (₹) *</label><input id="eRent" type="number" inputmode="numeric" min="1" max="500000" /></div>
+    </div>
     <div class="row">
       <button id="eDel" type="button" class="danger">Delete</button>
       <button id="eCan" type="button">Cancel</button>
@@ -468,15 +482,58 @@ textarea{min-height:96px;resize:vertical}
     </div>
   </dialog>
 
-  <!-- Payment Dialog -->
+  <!-- Payment & Late Fee Dialog -->
   <dialog id="dPay">
-    <h2 id="pT">Rent received</h2>
+    <h2 id="pT">Record Rent Payment</h2>
     <div class="sub" id="pInfo"></div>
-    <label for="pAmt">Amount received this month (₹)</label><input id="pAmt" type="number" inputmode="numeric" min="0" max="1000000" />
+    <div class="fgrid">
+      <div><label for="pDate">Date Paid</label><input id="pDate" type="date" /></div>
+      <div><label for="pLate">Late Fee (₹)</label><input id="pLate" type="number" inputmode="numeric" min="0" max="100000" placeholder="0" /></div>
+    </div>
+    <div class="late-hint" id="pLateHint" hidden>
+      <span id="pLateHintText"></span>
+      <button type="button" id="pLateApplyBtn">Apply</button>
+    </div>
+    <div class="payable-preview">
+      <span>Total Payable (Rent + Late Fee)</span>
+      <strong id="pTotalPreview">₹0</strong>
+    </div>
+    <label for="pAmt">Amount Received This Month (₹)</label>
+    <input id="pAmt" type="number" inputmode="numeric" min="0" max="1000000" />
+    <label class="check-row"><input type="checkbox" id="pAutoReceipt" checked /> Generate receipt &amp; WhatsApp option after saving</label>
     <div class="row">
-      <button id="pFull" type="button">Full amount</button>
+      <button id="pFull" type="button">Full Amount</button>
       <button id="pCan" type="button">Cancel</button>
-      <button id="pSave" type="button" class="p">Save</button>
+      <button id="pSave" type="button" class="p">Save Payment</button>
+    </div>
+  </dialog>
+
+  <!-- Printable & WhatsApp Receipt Modal -->
+  <dialog id="dReceipt">
+    <h2 class="no-print" style="margin-bottom:10px;">Payment Receipt</h2>
+    <div class="receipt-card" id="receiptCard">
+      <div class="receipt-head">
+        <div>
+          <div class="receipt-brand" id="rcPg">My Hostel</div>
+          <div class="receipt-sub">Official Rent Receipt</div>
+        </div>
+        <span class="receipt-stamp" id="rcStamp">PAID IN FULL</span>
+      </div>
+      <div class="receipt-rows" id="rcMeta"></div>
+      <div class="receipt-rows" id="rcAmounts"></div>
+      <div class="receipt-total">
+        <span>Amount Paid</span>
+        <span id="rcPaidTotal">₹0</span>
+      </div>
+      <div class="receipt-foot">Generated by Hostel Management App · Thank you!</div>
+    </div>
+    <div class="row no-print" style="margin-top:14px;">
+      <button id="rcWaBtn" type="button" class="wa">WhatsApp Receipt</button>
+      <button id="rcPngBtn" type="button" class="rcpt">Download PNG</button>
+    </div>
+    <div class="row no-print" style="margin-top:8px;">
+      <button id="rcPrintBtn" type="button">Print / PDF</button>
+      <button id="rcClose" type="button" class="p">Done</button>
     </div>
   </dialog>
 
@@ -487,18 +544,34 @@ textarea{min-height:96px;resize:vertical}
     <div class="row"><button id="aClose" type="button" class="p">Close</button></div>
   </dialog>
 
-  <!-- Settings, Backups & Diagnostics Dialog -->
+  <!-- Settings, Late Fees, Backups & Diagnostics Dialog -->
   <dialog id="dSet">
     <h2>Settings &amp; Backups</h2>
-    <label for="sPg">PG name</label><input id="sPg" maxlength="120" />
-    <label for="sTpl">Message template ({name} {month} {due} {rent} {pg})</label><textarea id="sTpl" maxlength="1000"></textarea>
+    <label for="sPg">PG / Hostel Name</label><input id="sPg" maxlength="120" />
+    <label for="sTpl">Reminder Message Template ({name} {month} {due} {rent} {pg})</label><textarea id="sTpl" maxlength="1000"></textarea>
+
+    <div class="hr"></div>
+    <div class="section-label">⏱️ Default Late Fee Rules</div>
+    <div class="fgrid">
+      <div><label for="sDueDay">Due Day of Month (1–28)</label><input id="sDueDay" type="number" min="1" max="28" inputmode="numeric" /></div>
+      <div>
+        <label for="sLateType">Fee Type</label>
+        <select id="sLateType">
+          <option value="daily">Per Late Day (₹/day)</option>
+          <option value="flat">Flat One-Time Fee (₹)</option>
+        </select>
+      </div>
+    </div>
+    <label for="sLateAmt">Default Late Fee Amount (₹) — set 0 to disable auto-calc</label>
+    <input id="sLateAmt" type="number" min="0" max="50000" inputmode="numeric" />
+
     <div class="row">
       <button id="sCan" type="button">Cancel</button>
       <button id="sSave" type="button" class="p">Save Settings</button>
     </div>
 
-    <hr style="border:0;border-top:1px solid var(--bd);margin:16px 0 12px;" />
-    <div style="font-weight:700;font-size:14px;margin-bottom:6px;">Backups &amp; Export</div>
+    <div class="hr"></div>
+    <div class="section-label">💾 Backups &amp; Export</div>
     <div class="row" style="margin-top:6px;">
       <button id="btnExportJson" type="button">JSON Backup</button>
       <button id="btnExportCsv" type="button">Monthly CSV</button>
@@ -521,8 +594,10 @@ textarea{min-height:96px;resize:vertical}
   import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/10.11.1/firebase-firestore.js";
   import {
     checkRole, escapeHtml, formatINR, normalizePhone, debounce,
-    createIdempotencyKey, buildPaymentIndex, computeSummary, filterTenants,
-    paginate, validateTenantInput, validatePaymentAmount, buildTenantsCsv
+    createIdempotencyKey, todayIsoDate, formatDateShort,
+    buildPaymentIndex, buildPaymentDetailIndex, computeLateFee,
+    generateReceiptNo, buildReceiptText, computeSummary, filterTenants,
+    paginate, validateTenantInput, validatePaymentAmount, validateLateFee, buildTenantsCsv
   } from "/lib/core.mjs";
   import {
     withTimeout, CircuitBreaker, RetryQueue, Telemetry, createTraceContext, IdempotencyStore
@@ -558,6 +633,9 @@ textarea{min-height:96px;resize:vertical}
   const DEF = {
     pg: 'My Hostel',
     tpl: 'Hello {name} ji 🙏\n{pg} rent for {month} is ₹{due} pending. Please pay soon. Thank you!',
+    lateDueDay: 5,
+    lateFeeType: 'daily',
+    lateFeeAmount: 0,
     tenants: [],
     pay: {}
   };
@@ -570,13 +648,26 @@ textarea{min-height:96px;resize:vertical}
   let currentRole = 'owner';
   let S = JSON.parse(JSON.stringify(DEF));
   let now = new Date(), yr = now.getFullYear(), mo = now.getMonth();
-  let tab = 'pending', query = '', visiblePage = 1, editId = null, payId = null;
+  let tab = 'pending', query = '', sortMode = 'due', visiblePage = 1, editId = null, payId = null, activeReceipt = null;
+  let suggestedLateFee = 0;
 
   const userKey = (uid) => `samarth_pg_owner_v2:${uid}`;
   const queueKey = (uid) => `samarth_pg_queue_v2:${uid}`;
   const mk = () => yr + '-' + String(mo + 1).padStart(2, '0');
   const mname = () => MN[mo] + ' ' + yr;
   const clone = (obj) => JSON.parse(JSON.stringify(obj));
+
+  function normalizeState(data) {
+    return {
+      pg: typeof data?.pg === 'string' && data.pg.trim() ? data.pg : DEF.pg,
+      tpl: typeof data?.tpl === 'string' && data.tpl.trim() ? data.tpl : DEF.tpl,
+      lateDueDay: Math.max(1, Math.min(28, Math.floor(Number(data?.lateDueDay) || DEF.lateDueDay))),
+      lateFeeType: data?.lateFeeType === 'flat' ? 'flat' : 'daily',
+      lateFeeAmount: Math.max(0, Math.floor(Number(data?.lateFeeAmount) || 0)),
+      tenants: Array.isArray(data?.tenants) ? data.tenants : [],
+      pay: data?.pay && typeof data.pay === 'object' ? data.pay : {}
+    };
+  }
 
   function initials(name) {
     const parts = String(name || '?').trim().split(/\s+/).filter(Boolean);
@@ -603,7 +694,6 @@ textarea{min-height:96px;resize:vertical}
     $('app-container').style.display = mode === 'app' ? 'block' : 'none';
   }
 
-  // Theme switcher (Auto -> Light -> Dark)
   $('themeBtn').onclick = () => {
     const cur = document.documentElement.getAttribute('data-theme');
     let next = 'dark';
@@ -620,7 +710,7 @@ textarea{min-height:96px;resize:vertical}
     }
   };
 
-  // Pointer-only 3D tilt + specular light sheen (smooth on macOS/Kali/Windows, off on touch/reduced motion)
+  // Pointer-only 3D tilt + specular light sheen
   const canTilt = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches
     && !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (canTilt) {
@@ -638,8 +728,8 @@ textarea{min-height:96px;resize:vertical}
       const py = (e.clientY - rect.top) / rect.height;
       card.style.setProperty('--mx', `${(px * 100).toFixed(1)}%`);
       card.style.setProperty('--my', `${(py * 100).toFixed(1)}%`);
-      card.style.setProperty('--rx', `${((0.5 - py) * 6).toFixed(2)}deg`);
-      card.style.setProperty('--ry', `${((px - 0.5) * 7).toFixed(2)}deg`);
+      card.style.setProperty('--rx', `${((0.5 - py) * 5.5).toFixed(2)}deg`);
+      card.style.setProperty('--ry', `${((px - 0.5) * 6.5).toFixed(2)}deg`);
     }, { passive: true });
     document.addEventListener('pointerleave', () => {
       if (activeCard) {
@@ -650,11 +740,10 @@ textarea{min-height:96px;resize:vertical}
     });
   }
 
-  // Desktop keyboard shortcuts (macOS / Kali Linux / Windows)
   document.addEventListener('keydown', (e) => {
     if ($('app-container').style.display !== 'block') return;
     const tag = document.activeElement?.tagName;
-    const typing = tag === 'INPUT' || tag === 'TEXTAREA';
+    const typing = tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT';
     if (!typing && e.key === '/') {
       e.preventDefault();
       $('searchInput').focus();
@@ -737,7 +826,7 @@ textarea{min-height:96px;resize:vertical}
       currentUser = null;
       syncQueue = null;
       S = clone(DEF);
-      $('authStatus').textContent = 'Owner rent-tracking dashboard with live cloud sync, offline queue, and WhatsApp reminders.';
+      $('authStatus').textContent = 'Owner rent-tracking dashboard with late fees, admission dates, WhatsApp receipts, and offline sync.';
       setView('login');
       return;
     }
@@ -787,24 +876,18 @@ textarea{min-height:96px;resize:vertical}
         trace
       );
       if (docSnap.exists()) {
-        const data = docSnap.data();
-        S = {
-          pg: typeof data.pg === 'string' && data.pg.trim() ? data.pg : DEF.pg,
-          tpl: typeof data.tpl === 'string' && data.tpl.trim() ? data.tpl : DEF.tpl,
-          tenants: Array.isArray(data.tenants) ? data.tenants : [],
-          pay: data.pay && typeof data.pay === 'object' ? data.pay : {}
-        };
+        S = normalizeState(docSnap.data());
         persistLocal();
       } else {
         const local = readLocal(user.uid);
-        S = local || clone(DEF);
+        S = normalizeState(local || DEF);
         await writeCloud(clone(S), createIdempotencyKey(), trace);
       }
       $('syncTip').textContent = 'Cloud sync successful ✓';
     } catch (err) {
       telemetry.log('error', 'firestore.load_failed', { error: err?.message }, trace);
       const local = readLocal(user.uid);
-      if (local) S = local;
+      if (local) S = normalizeState(local);
       $('syncTip').textContent = 'Offline — using your cached data';
     }
 
@@ -832,17 +915,10 @@ textarea{min-height:96px;resize:vertical}
     } catch (err) {
       const code = err?.code || '';
       if (code === 'auth/cancelled-popup-request') return;
-      if (code === 'auth/popup-closed-by-user') {
-        toast('Sign-in cancelled. Tap again when ready.');
-        return;
-      }
+      if (code === 'auth/popup-closed-by-user') { toast('Sign-in cancelled. Tap again when ready.'); return; }
       if (code === 'auth/popup-blocked') {
         toast('Popup blocked — redirecting to Google Sign-In…');
-        try {
-          await signInWithRedirect(auth, provider);
-        } catch (redirErr) {
-          toast('Redirect sign-in failed: ' + (redirErr?.message || redirErr?.code), true);
-        }
+        try { await signInWithRedirect(auth, provider); } catch (redirErr) { toast('Redirect sign-in failed: ' + (redirErr?.message || redirErr?.code), true); }
         return;
       }
       if (code === 'auth/unauthorized-domain') {
@@ -867,8 +943,8 @@ textarea{min-height:96px;resize:vertical}
       .replace(/\{rent\}/g, t.rent)
       .replace(/\{pg\}/g, S.pg);
   }
-  function waUrl(t, due) {
-    return 'https://wa.me/' + normalizePhone(t.phone) + '?text=' + encodeURIComponent(msgFor(t, due));
+  function waUrl(phone, text) {
+    return 'https://wa.me/' + normalizePhone(phone) + '?text=' + encodeURIComponent(text);
   }
 
   function renderDiagnostics() {
@@ -895,14 +971,21 @@ textarea{min-height:96px;resize:vertical}
     $('set').style.display = canSettings || checkRole(currentRole, 'diagnostics') ? '' : 'none';
 
     const payMap = buildPaymentIndex(S.pay, mk());
-    const stats = computeSummary(S.tenants, payMap);
-    const pct = stats.totalRent > 0 ? Math.min(100, Math.round((stats.received / stats.totalRent) * 100)) : 0;
+    const detailMap = buildPaymentDetailIndex(S.pay, mk());
+    const stats = computeSummary(S.tenants, payMap, detailMap);
+    const pct = stats.totalPayable > 0 ? Math.min(100, Math.round((stats.received / stats.totalPayable) * 100)) : 0;
 
     $('sum').innerHTML =
       '<div class="card-3d kpi" data-tilt="true"><small>Total rent</small><b>' + escapeHtml(formatINR(stats.totalRent)) + '</b></div>' +
       '<div class="card-3d kpi ok" data-tilt="true"><small>Received</small><b>' + escapeHtml(formatINR(stats.received)) + '</b></div>' +
       '<div class="card-3d kpi pe" data-tilt="true"><small>Due</small><b>' + escapeHtml(formatINR(stats.due)) + '</b></div>';
 
+    if (stats.totalLateFees > 0) {
+      $('lateSummaryPill').hidden = false;
+      $('lateSummaryPill').textContent = `Late fees: ${formatINR(stats.totalLateFees)}`;
+    } else {
+      $('lateSummaryPill').hidden = true;
+    }
     $('progressLabel').textContent = `${pct}% collected (${stats.paidCount}/${stats.totalCount} paid)`;
     $('progressFill').style.width = `${pct}%`;
 
@@ -918,12 +1001,12 @@ textarea{min-height:96px;resize:vertical}
       ? `<button type="button" class="wa" id="remAll">📲 Remind all (${stats.dueCount})</button>`
       : '';
 
-    const filtered = filterTenants(S.tenants, payMap, { tab, query });
+    const filtered = filterTenants(S.tenants, payMap, { tab, query, sort: sortMode, detailMap });
     const pageData = paginate(filtered, 1, visiblePage * PAGE_SIZE);
 
     if (!filtered.length) {
       let title = 'No tenants yet';
-      let desc = 'Tap “+ Tenant” to start tracking monthly rent.';
+      let desc = 'Tap “+ Tenant” to start tracking monthly rent and admission dates.';
       let cta = canWrite ? '<button type="button" class="p" id="emptyAddBtn">+ Add first tenant</button>' : '';
       if (S.tenants.length && query.trim()) {
         title = 'No matches found';
@@ -935,7 +1018,7 @@ textarea{min-height:96px;resize:vertical}
         cta = '';
       } else if (S.tenants.length && tab === 'paid') {
         title = 'No paid tenants yet';
-        desc = 'Mark payments received to see them here.';
+        desc = 'Mark payments received to generate receipts and see them here.';
         cta = '';
       }
       $('list').innerHTML = `<div class="empty" style="grid-column:1/-1;"><strong>${title}</strong><span>${desc}</span><div>${cta}</div></div>`;
@@ -944,26 +1027,37 @@ textarea{min-height:96px;resize:vertical}
     }
 
     $('list').innerHTML = pageData.items.map((t, i) => {
-      const paidAmt = payMap.get(t.id) || 0;
-      const dueAmt = Math.max(0, (Number(t.rent) || 0) - paidAmt);
-      const chipCls = dueAmt === 0 ? 'c-d' : (paidAmt > 0 ? 'c-h' : 'c-p');
+      const detail = detailMap.get(t.id) || { amount: 0, lateFee: 0, paidDate: '', receiptNo: '' };
+      const payable = (Number(t.rent) || 0) + detail.lateFee;
+      const dueAmt = Math.max(0, payable - detail.amount);
+      const chipCls = dueAmt === 0 ? 'c-d' : (detail.amount > 0 ? 'c-h' : 'c-p');
       const chipTxt = dueAmt === 0 ? 'Paid ✓' : 'Due ' + formatINR(dueAmt);
-      const delay = Math.min(i * 32, 240);
+      const delay = Math.min(i * 30, 220);
+
+      const pills = [];
+      if (t.admissionDate) pills.push(`<span class="meta-pill">Admitted ${escapeHtml(formatDateShort(t.admissionDate))}</span>`);
+      if (detail.paidDate && detail.amount > 0) pills.push(`<span class="meta-pill paid">Paid ${escapeHtml(formatDateShort(detail.paidDate))}</span>`);
+      if (detail.lateFee > 0) pills.push(`<span class="meta-pill late">Late fee ${escapeHtml(formatINR(detail.lateFee))}</span>`);
+
       return (
         `<article class="card-3d t" data-tilt="true" style="animation-delay:${delay}ms">` +
-          `<div class="r1">` +
-            `<div class="t-head">` +
-              `<div class="avatar" style="background:${avatarBg(t.name)}" aria-hidden="true">${escapeHtml(initials(t.name))}</div>` +
-              `<div>` +
-                `<div class="nm">${escapeHtml(t.name)}</div>` +
-                `<div class="sub">Room ${escapeHtml(t.room || '–')} · ${escapeHtml(formatINR(t.rent))}${paidAmt ? ' · Paid ' + escapeHtml(formatINR(paidAmt)) : ''}</div>` +
+          `<div>` +
+            `<div class="r1">` +
+              `<div class="t-head">` +
+                `<div class="avatar" style="background:${avatarBg(t.name)}" aria-hidden="true">${escapeHtml(initials(t.name))}</div>` +
+                `<div>` +
+                  `<div class="nm">${escapeHtml(t.name)}</div>` +
+                  `<div class="sub">Room ${escapeHtml(t.room || '–')} · ${escapeHtml(formatINR(t.rent))}${detail.amount ? ' · Recv ' + escapeHtml(formatINR(detail.amount)) : ''}</div>` +
+                `</div>` +
               `</div>` +
+              `<span class="chip ${chipCls}">${escapeHtml(chipTxt)}</span>` +
             `</div>` +
-            `<span class="chip ${chipCls}">${escapeHtml(chipTxt)}</span>` +
+            (pills.length ? `<div class="meta-row">${pills.join('')}</div>` : '') +
           `</div>` +
           `<div class="act">` +
             (dueAmt > 0 && checkRole(currentRole, 'remind') ? `<button type="button" class="wa" data-wa="${escapeHtml(t.id)}">WhatsApp</button>` : '') +
-            (canWrite ? `<button type="button" class="p" data-pay="${escapeHtml(t.id)}">${dueAmt === 0 ? 'Edit pay' : 'Mark paid'}</button>` : '') +
+            (detail.amount > 0 ? `<button type="button" class="rcpt" data-rc="${escapeHtml(t.id)}">Receipt</button>` : '') +
+            (canWrite ? `<button type="button" class="p" data-pay="${escapeHtml(t.id)}">${dueAmt === 0 ? 'Update Pay' : 'Pay'}</button>` : '') +
             (canWrite ? `<button type="button" data-ed="${escapeHtml(t.id)}">Edit</button>` : '') +
           `</div>` +
         `</article>`
@@ -975,12 +1069,7 @@ textarea{min-height:96px;resize:vertical}
       : (pageData.total > PAGE_SIZE ? `<div class="sub">Showing all ${pageData.total} tenants</div>` : '');
   }
 
-  const runSearch = debounce((val) => {
-    query = val;
-    visiblePage = 1;
-    render();
-  }, 250);
-
+  const runSearch = debounce((val) => { query = val; visiblePage = 1; render(); }, 250);
   $('searchInput').addEventListener('input', (e) => {
     const val = e.target.value;
     $('searchClear').hidden = !val;
@@ -994,36 +1083,33 @@ textarea{min-height:96px;resize:vertical}
     visiblePage = 1;
     render();
   };
+  $('sortSelect').onchange = (e) => { sortMode = e.target.value; visiblePage = 1; render(); };
 
   $('prev').onclick = () => { mo--; if (mo < 0) { mo = 11; yr--; } visiblePage = 1; render(); };
   $('next').onclick = () => { mo++; if (mo > 11) { mo = 0; yr++; } visiblePage = 1; render(); };
-
   $('tabs').onclick = (e) => {
     const btn = e.target.closest('button[data-t]');
     if (!btn) return;
-    tab = btn.dataset.t;
-    visiblePage = 1;
-    render();
+    tab = btn.dataset.t; visiblePage = 1; render();
   };
-
-  $('moreWrap').onclick = (e) => {
-    if (e.target.closest('#loadMoreBtn')) { visiblePage += 1; render(); }
-  };
+  $('moreWrap').onclick = (e) => { if (e.target.closest('#loadMoreBtn')) { visiblePage += 1; render(); } };
 
   const tById = (id) => S.tenants.find((t) => t.id === id);
 
   $('list').onclick = (e) => {
     if (e.target.closest('#emptyAddBtn')) { openEdit(); return; }
     if (e.target.closest('#emptyClearBtn')) { $('searchClear').click(); return; }
-    const btn = e.target.closest('button[data-wa],button[data-pay],button[data-ed]');
+    const btn = e.target.closest('button[data-wa],button[data-rc],button[data-pay],button[data-ed]');
     if (!btn) return;
     if (btn.dataset.wa) {
       const t = tById(btn.dataset.wa);
       if (!t) return;
       if (!normalizePhone(t.phone)) { toast('Add a phone number first (Edit).', true); return; }
-      const payMap = buildPaymentIndex(S.pay, mk());
-      const due = Math.max(0, t.rent - (payMap.get(t.id) || 0));
-      window.open(waUrl(t, due), '_blank', 'noopener');
+      const detail = buildPaymentDetailIndex(S.pay, mk()).get(t.id) || { amount: 0, lateFee: 0 };
+      const due = Math.max(0, t.rent + detail.lateFee - detail.amount);
+      window.open(waUrl(t.phone, msgFor(t, due)), '_blank', 'noopener');
+    } else if (btn.dataset.rc) {
+      openReceipt(btn.dataset.rc);
     } else if (btn.dataset.pay) {
       openPay(btn.dataset.pay);
     } else if (btn.dataset.ed) {
@@ -1033,36 +1119,38 @@ textarea{min-height:96px;resize:vertical}
 
   $('bar').onclick = (e) => {
     if (!e.target.closest('#remAll')) return;
-    const payMap = buildPaymentIndex(S.pay, mk());
-    const pending = S.tenants.filter((t) => t.rent - (payMap.get(t.id) || 0) > 0);
+    const detailMap = buildPaymentDetailIndex(S.pay, mk());
+    const pending = S.tenants.filter((t) => {
+      const d = detailMap.get(t.id) || { amount: 0, lateFee: 0 };
+      return t.rent + d.lateFee - d.amount > 0;
+    });
     $('allList').innerHTML = pending.map((t) => {
-      const due = Math.max(0, t.rent - (payMap.get(t.id) || 0));
-      return `<div class="rem"><div><div class="nm">${escapeHtml(t.name)}</div><div class="sub">${escapeHtml(formatINR(due))}</div></div>` +
+      const d = detailMap.get(t.id) || { amount: 0, lateFee: 0 };
+      const due = Math.max(0, t.rent + d.lateFee - d.amount);
+      return `<div class="rem"><div><div class="nm">${escapeHtml(t.name)}</div><div class="sub">${escapeHtml(formatINR(due))}${d.lateFee ? ' (incl. ' + escapeHtml(formatINR(d.lateFee)) + ' late fee)' : ''}</div></div>` +
         (normalizePhone(t.phone)
-          ? `<a href="${waUrl(t, due)}" target="_blank" rel="noopener">Send</a>`
+          ? `<a href="${waUrl(t.phone, msgFor(t, due))}" target="_blank" rel="noopener">Send</a>`
           : `<span class="sub">no number</span>`) +
       `</div>`;
     }).join('');
     $('dAll').showModal();
   };
-  $('allList').onclick = (e) => {
-    const a = e.target.closest('a');
-    if (a) { a.classList.add('sent'); a.textContent = 'Sent ✓'; }
-  };
+  $('allList').onclick = (e) => { const a = e.target.closest('a'); if (a) { a.classList.add('sent'); a.textContent = 'Sent ✓'; } };
   $('aClose').onclick = () => $('dAll').close();
 
+  /* ── Add / Edit Tenant ──────────────────────────────────────────────────── */
   function openEdit(id) {
     editId = id || null;
-    const t = id ? tById(id) : { name: '', room: '', phone: '', rent: '' };
+    const t = id ? tById(id) : { name: '', room: '', phone: '', rent: '', admissionDate: todayIsoDate() };
     $('eT').textContent = id ? 'Edit tenant' : 'New tenant';
-    $('eName').value = t.name;
-    $('eRoom').value = t.room;
-    $('ePhone').value = t.phone;
-    $('eRent').value = t.rent;
+    $('eName').value = t.name || '';
+    $('eRoom').value = t.room || '';
+    $('eAdm').value = t.admissionDate || '';
+    $('ePhone').value = t.phone || '';
+    $('eRent').value = t.rent || '';
     $('eDel').style.display = (id && checkRole(currentRole, 'delete')) ? '' : 'none';
     $('dEdit').showModal();
   }
-
   $('add').onclick = () => openEdit();
   $('eCan').onclick = () => $('dEdit').close();
   $('eSave').onclick = () => {
@@ -1070,7 +1158,8 @@ textarea{min-height:96px;resize:vertical}
       name: $('eName').value,
       room: $('eRoom').value,
       phone: $('ePhone').value,
-      rent: $('eRent').value
+      rent: $('eRent').value,
+      admissionDate: $('eAdm').value
     });
     if (!v.ok) { toast(v.errors[0], true); return; }
     const prev = clone(S);
@@ -1084,7 +1173,6 @@ textarea{min-height:96px;resize:vertical}
     render();
     save(prev, editId ? 'Tenant updated' : 'Tenant added');
   };
-
   $('eDel').onclick = () => {
     if (!checkRole(currentRole, 'delete')) { toast('Only owners can delete tenants.', true); return; }
     if (!confirm('Delete this tenant?')) return;
@@ -1095,40 +1183,251 @@ textarea{min-height:96px;resize:vertical}
     save(prev, 'Tenant deleted');
   };
 
+  /* ── Payment + Late Fee Dialog ──────────────────────────────────────────── */
+  function refreshPayCalc() {
+    const t = tById(payId);
+    if (!t) return;
+    const paidDate = $('pDate').value || todayIsoDate();
+    const lateInfo = computeLateFee({
+      monthKey: mk(),
+      paidDate,
+      dueDay: S.lateDueDay,
+      feeType: S.lateFeeType,
+      feeAmount: S.lateFeeAmount
+    });
+    suggestedLateFee = lateInfo.lateFee;
+
+    if (lateInfo.daysLate > 0 && S.lateFeeAmount > 0) {
+      $('pLateHint').hidden = false;
+      $('pLateHintText').textContent = `${lateInfo.daysLate}d past due (${formatDateShort(lateInfo.dueDate)}) · Suggested: ${formatINR(lateInfo.lateFee)}`;
+    } else if (lateInfo.daysLate > 0) {
+      $('pLateHint').hidden = false;
+      $('pLateHintText').textContent = `${lateInfo.daysLate}d past due date (${formatDateShort(lateInfo.dueDate)})`;
+      $('pLateApplyBtn').style.display = 'none';
+    } else {
+      $('pLateHint').hidden = true;
+    }
+    if (S.lateFeeAmount > 0) $('pLateApplyBtn').style.display = '';
+
+    const lateVal = Math.max(0, Math.floor(Number($('pLate').value) || 0));
+    $('pTotalPreview').textContent = formatINR((Number(t.rent) || 0) + lateVal);
+  }
+
   function openPay(id) {
     payId = id;
     const t = tById(id);
     if (!t) return;
-    const payMap = buildPaymentIndex(S.pay, mk());
-    const paidAmt = payMap.get(t.id) || 0;
+    const detail = buildPaymentDetailIndex(S.pay, mk()).get(t.id) || { amount: 0, lateFee: 0, paidDate: '', receiptNo: '' };
     $('pT').textContent = t.name;
-    $('pInfo').textContent = `${mname()} · Rent ${formatINR(t.rent)} · Received so far ${formatINR(paidAmt)}`;
-    $('pAmt').value = paidAmt || t.rent;
+    $('pInfo').textContent = `${mname()} · Rent ${formatINR(t.rent)}${t.admissionDate ? ' · Admitted ' + formatDateShort(t.admissionDate) : ''}`;
+    $('pDate').value = detail.paidDate || todayIsoDate();
+    $('pLate').value = detail.lateFee > 0 ? String(detail.lateFee) : '0';
+    refreshPayCalc();
+    const payable = (Number(t.rent) || 0) + (detail.lateFee || 0);
+    $('pAmt').value = detail.amount > 0 ? detail.amount : payable;
     $('dPay').showModal();
   }
 
-  function setPaid(rawVal) {
-    const v = validatePaymentAmount(rawVal);
-    if (!v.ok) { toast(v.error, true); return; }
+  $('pDate').addEventListener('change', refreshPayCalc);
+  $('pLate').addEventListener('input', refreshPayCalc);
+  $('pLateApplyBtn').onclick = () => {
+    const t = tById(payId);
+    if (!t) return;
+    $('pLate').value = String(suggestedLateFee);
+    refreshPayCalc();
+    $('pAmt').value = String((Number(t.rent) || 0) + suggestedLateFee);
+  };
+
+  function commitPayment(rawAmount) {
+    const t = tById(payId);
+    if (!t) return;
+    const amtCheck = validatePaymentAmount(rawAmount);
+    if (!amtCheck.ok) { toast(amtCheck.error, true); return; }
+    const lateCheck = validateLateFee($('pLate').value);
+    if (!lateCheck.ok) { toast(lateCheck.error, true); return; }
+
     const prev = clone(S);
     const m = mk();
     S.pay[m] = S.pay[m] || {};
-    S.pay[m][payId] = v.value;
+    const existing = buildPaymentDetailIndex(S.pay, m).get(payId);
+    const receiptNo = existing?.receiptNo || generateReceiptNo(m, payId);
+    const paidDate = $('pDate').value || todayIsoDate();
+
+    S.pay[m][payId] = {
+      amount: amtCheck.value,
+      lateFee: lateCheck.value,
+      paidDate,
+      receiptNo,
+      updatedAt: new Date().toISOString()
+    };
+
+    const showRcpt = $('pAutoReceipt').checked && amtCheck.value > 0;
+    const targetId = payId;
     $('dPay').close();
     render();
     save(prev, 'Payment recorded');
+    if (showRcpt) openReceipt(targetId);
   }
 
   $('pCan').onclick = () => $('dPay').close();
-  $('pFull').onclick = () => { const t = tById(payId); if (t) setPaid(t.rent); };
-  $('pSave').onclick = () => setPaid($('pAmt').value);
+  $('pFull').onclick = () => {
+    const t = tById(payId);
+    if (!t) return;
+    const lateVal = Math.max(0, Math.floor(Number($('pLate').value) || 0));
+    commitPayment((Number(t.rent) || 0) + lateVal);
+  };
+  $('pSave').onclick = () => commitPayment($('pAmt').value);
 
+  /* ── Receipt Modal + WhatsApp Share + Canvas PNG Download + Print ───────── */
+  function openReceipt(tenantId) {
+    const t = tById(tenantId);
+    if (!t) return;
+    const m = mk();
+    const detail = buildPaymentDetailIndex(S.pay, m).get(tenantId) || { amount: 0, lateFee: 0, paidDate: '', receiptNo: '' };
+    const receiptNo = detail.receiptNo || generateReceiptNo(m, tenantId);
+    const totalPayable = (Number(t.rent) || 0) + detail.lateFee;
+    const balance = Math.max(0, totalPayable - detail.amount);
+    const receiptText = buildReceiptText({
+      pg: S.pg, receiptNo, tenant: t, monthName: mname(),
+      paidAmount: detail.amount, lateFee: detail.lateFee,
+      paidDate: detail.paidDate, balance
+    });
+
+    activeReceipt = {
+      pg: S.pg, receiptNo, tenant: t, monthName: mname(),
+      rent: Number(t.rent) || 0, lateFee: detail.lateFee,
+      totalPayable, paidAmount: detail.amount, balance,
+      paidDate: detail.paidDate, receiptText
+    };
+
+    $('rcPg').textContent = S.pg;
+    $('rcStamp').textContent = balance === 0 ? 'PAID IN FULL' : 'PARTIAL';
+    $('rcStamp').className = 'receipt-stamp' + (balance === 0 ? '' : ' partial');
+
+    const metaRows = [
+      ['Receipt No', receiptNo],
+      ['Tenant', t.name],
+      ['Room / Bed', t.room || '—'],
+      ...(t.admissionDate ? [['Admission Date', formatDateShort(t.admissionDate)]] : []),
+      ['Billing Month', mname()],
+      ...(detail.paidDate ? [['Date Paid', formatDateShort(detail.paidDate)]] : [])
+    ];
+    $('rcMeta').innerHTML = metaRows.map(([k, v]) => `<div class="rline"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join('');
+
+    const amtRows = [
+      ['Monthly Rent', formatINR(activeReceipt.rent)],
+      ...(activeReceipt.lateFee > 0 ? [['Late Fee', formatINR(activeReceipt.lateFee)]] : []),
+      ['Total Payable', formatINR(totalPayable)],
+      ['Balance Due', formatINR(balance)]
+    ];
+    $('rcAmounts').innerHTML = amtRows.map(([k, v]) => `<div class="rline"><span>${escapeHtml(k)}</span><strong>${escapeHtml(v)}</strong></div>`).join('');
+    $('rcPaidTotal').textContent = formatINR(activeReceipt.paidAmount);
+
+    $('dReceipt').showModal();
+  }
+
+  $('rcClose').onclick = () => $('dReceipt').close();
+  $('rcPrintBtn').onclick = () => window.print();
+  $('rcWaBtn').onclick = () => {
+    if (!activeReceipt) return;
+    if (!normalizePhone(activeReceipt.tenant.phone)) {
+      toast('Add tenant WhatsApp number first (Edit).', true);
+      return;
+    }
+    window.open(waUrl(activeReceipt.tenant.phone, activeReceipt.receiptText), '_blank', 'noopener');
+  };
+
+  $('rcPngBtn').onclick = () => {
+    if (!activeReceipt) return;
+    const r = activeReceipt;
+    const W = 760, H = 900;
+    const canvas = document.createElement('canvas');
+    canvas.width = W; canvas.height = H;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#0f766e';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.roundRect(36, 36, W - 72, H - 72, 24);
+    ctx.fill();
+
+    ctx.fillStyle = '#0f766e';
+    ctx.font = 'bold 34px system-ui, -apple-system, sans-serif';
+    ctx.fillText(r.pg, 76, 112);
+    ctx.fillStyle = '#52635f';
+    ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+    ctx.fillText('OFFICIAL RENT RECEIPT', 76, 144);
+
+    // Status pill
+    const isPaid = r.balance === 0;
+    ctx.fillStyle = isPaid ? '#dcfce7' : '#fef3c7';
+    ctx.beginPath(); ctx.roundRect(W - 235, 86, 159, 40, 20); ctx.fill();
+    ctx.strokeStyle = isPaid ? '#15803d' : '#a16207';
+    ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = isPaid ? '#15803d' : '#a16207';
+    ctx.font = 'bold 16px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(isPaid ? 'PAID IN FULL' : 'PARTIAL PAID', W - 155, 112);
+    ctx.textAlign = 'left';
+
+    const dashed = (y) => {
+      ctx.save(); ctx.setLineDash([7, 7]); ctx.strokeStyle = '#cbd6d3'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(76, y); ctx.lineTo(W - 76, y); ctx.stroke(); ctx.restore();
+    };
+    const row = (y, label, val, boldVal = true) => {
+      ctx.fillStyle = '#52635f'; ctx.font = '22px system-ui, -apple-system, sans-serif';
+      ctx.fillText(label, 76, y);
+      ctx.fillStyle = '#0f1d1a'; ctx.font = `${boldVal ? 'bold ' : ''}22px system-ui, -apple-system, sans-serif`;
+      ctx.textAlign = 'right'; ctx.fillText(String(val), W - 76, y); ctx.textAlign = 'left';
+    };
+
+    dashed(176);
+    let y = 230;
+    row(y, 'Receipt No', r.receiptNo); y += 52;
+    row(y, 'Tenant', r.tenant.name); y += 52;
+    row(y, 'Room / Bed', r.tenant.room || '—'); y += 52;
+    if (r.tenant.admissionDate) { row(y, 'Admission Date', formatDateShort(r.tenant.admissionDate)); y += 52; }
+    row(y, 'Billing Month', r.monthName); y += 52;
+    if (r.paidDate) { row(y, 'Date Paid', formatDateShort(r.paidDate)); y += 52; }
+
+    dashed(y - 16);
+    y += 38;
+    row(y, 'Monthly Rent', formatINR(r.rent)); y += 50;
+    if (r.lateFee > 0) { row(y, 'Late Fee', formatINR(r.lateFee)); y += 50; }
+    row(y, 'Total Payable', formatINR(r.totalPayable)); y += 50;
+    row(y, 'Balance Due', formatINR(r.balance)); y += 44;
+
+    dashed(y - 10);
+    ctx.fillStyle = '#0f766e';
+    ctx.font = 'bold 30px system-ui, -apple-system, sans-serif';
+    ctx.fillText('Amount Paid', 76, y + 48);
+    ctx.textAlign = 'right';
+    ctx.fillText(formatINR(r.paidAmount), W - 76, y + 48);
+    ctx.textAlign = 'left';
+
+    ctx.fillStyle = '#64748b';
+    ctx.font = '18px system-ui, -apple-system, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('Thank you for your payment! · Generated by Hostel Management', W / 2, H - 78);
+
+    const a = document.createElement('a');
+    a.href = canvas.toDataURL('image/png');
+    a.download = `${r.receiptNo}.png`;
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('Receipt PNG downloaded — attach in WhatsApp!');
+  };
+
+  /* ── Settings & Backups ─────────────────────────────────────────────────── */
   $('set').onclick = () => {
     $('sPg').value = S.pg;
     $('sTpl').value = S.tpl;
+    $('sDueDay').value = String(S.lateDueDay);
+    $('sLateType').value = S.lateFeeType;
+    $('sLateAmt').value = String(S.lateFeeAmount);
+
     const canSettings = checkRole(currentRole, 'settings');
-    $('sPg').disabled = !canSettings;
-    $('sTpl').disabled = !canSettings;
+    ['sPg', 'sTpl', 'sDueDay', 'sLateType', 'sLateAmt'].forEach((id) => { $(id).disabled = !canSettings; });
     $('sSave').style.display = canSettings ? '' : 'none';
     renderDiagnostics();
     $('dSet').showModal();
@@ -1141,6 +1440,9 @@ textarea{min-height:96px;resize:vertical}
     const prev = clone(S);
     S.pg = $('sPg').value.trim().slice(0, 120) || DEF.pg;
     S.tpl = $('sTpl').value.trim().slice(0, 1000) || DEF.tpl;
+    S.lateDueDay = Math.max(1, Math.min(28, Math.floor(Number($('sDueDay').value) || 5)));
+    S.lateFeeType = $('sLateType').value === 'flat' ? 'flat' : 'daily';
+    S.lateFeeAmount = Math.max(0, Math.floor(Number($('sLateAmt').value) || 0));
     $('dSet').close();
     render();
     save(prev, 'Settings saved');
@@ -1161,7 +1463,8 @@ textarea{min-height:96px;resize:vertical}
   };
   $('btnExportCsv').onclick = () => {
     const payMap = buildPaymentIndex(S.pay, mk());
-    download(`hostel-rent-${mk()}.csv`, buildTenantsCsv(S.tenants, payMap, mk()), 'text/csv;charset=utf-8');
+    const detailMap = buildPaymentDetailIndex(S.pay, mk());
+    download(`hostel-rent-${mk()}.csv`, buildTenantsCsv(S.tenants, payMap, mk(), detailMap), 'text/csv;charset=utf-8');
     toast('Monthly CSV exported');
   };
   $('btnImportJson').onclick = () => {
@@ -1179,12 +1482,7 @@ textarea{min-height:96px;resize:vertical}
           throw new Error('Invalid backup format.');
         }
         const prev = clone(S);
-        S = {
-          pg: typeof parsed.pg === 'string' ? parsed.pg.slice(0, 120) : DEF.pg,
-          tpl: typeof parsed.tpl === 'string' ? parsed.tpl.slice(0, 1000) : DEF.tpl,
-          tenants: parsed.tenants,
-          pay: parsed.pay
-        };
+        S = normalizeState(parsed);
         $('dSet').close();
         render();
         save(prev, 'Backup restored');
